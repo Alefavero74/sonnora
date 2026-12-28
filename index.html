@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sonnora</title>
+<meta name="description" content="Sonnora: 80s synth pop, ao vivo. Play the synth, explore the setlist and book the band for your event.">
+<meta property="og:title" content="Sonnora, 80s synth pop ao vivo"><meta property="og:description" content="A noite em que todo mundo volta para a melhor época de suas vidas. Leve a Sonnora para a sua festa, casa de show ou evento."><meta property="og:url" content="https://alefavero74.github.io/sonnora/"><meta property="og:type" content="website"><meta property="og:image" content="https://alefavero74.github.io/sonnora/assets/compartilhar.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#080204">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 234 234'%3E%3Cpath fill='%23ff2136' d='M58 0H233V117H58A58 58 0 0 1 58 0ZM0 117H175A58 58 0 0 1 175 234H0Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://www.youtube-nocookie.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@300;400;600;700&family=Hanken+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=208">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<a class="skip" href="#synth">Skip to the synth</a>
+<header class="nav">
+  <a class="logo-topo" href="#topo" aria-label="Sonnora, início"><img src="assets/logo-sonnora-bloco.svg" alt="" width="732" height="483"></a>
+  <nav lang="pt-BR" aria-label="Seções da página"><a href="#banda">A Banda</a><a href="#instagram">Sala Interativa</a><a href="#telao">EXP Sonnora</a><a href="#projetos">Tributos</a><a href="#synth">Playground 80</a><a href="#agenda">Agenda</a><a href="#spotify">SNR Autoral</a></nav>
+  <a class="pilula" href="#contato" lang="pt-BR">Contato</a>
+</header>
+
+<main>
+<section class="hero" id="topo">
+  <div class="scene" aria-hidden="true">
+    <img class="photo" src="assets/hero.webp?v=2" alt="">
+    <div class="pulse"></div>
+  </div>
+  <canvas id="logo" aria-hidden="true"></canvas>
+  <div class="scene front">
+    <canvas id="band" width="2002" height="1014" role="img" aria-label="The five members of Sonnora behind the keyboard"></canvas>
+    <img class="photo cut" src="assets/hero.webp?v=2" alt="">
+  </div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div class="intro">
+    <img class="marca" src="assets/logo-sonnora-creme.svg" alt="" width="1524" height="242">
+    <h1><span class="sr">Sonnora. </span>80s synth pop, ao vivo</h1>
+    <div class="say" lang="pt-BR">
+      <p class="lead1">A noite em que todo mundo volta para a melhor época de suas vidas.</p>
+      <p>Uma verdadeira viagem no tempo com repertório dançante e contagiante para cantar junto do começo ao fim da festa. Leve a Sonnora para seu evento ou espaço cultural.</p>
+    </div>
+  </div>
+</section>
+
+<section class="about" id="banda" lang="pt-BR">
+  <div class="txt">
+    <h2>Os anos 80 no palco <br>feito por quem estava lá</h2>
+    <p class="big">A Sonnora faz o público reviver o synth pop e o new wave que marcaram uma geração e encanta as mais novas. São cinco músicos com sintetizadores, guitarra, baixo, bateria e voz, tudo ao vivo.</p>
+    <p>O repertório reúne 78 músicas de 40 bandas, de Depeche Mode, Pet Shop Boys e a-ha a Erasure, Tears for Fears, New Order e Duran Duran. Tem os hinos que todo mundo canta e as pérolas que só quem viveu a época lembra.</p>
+    <h3>Sucesso em eventos corporativos</h3>
+    <p>Em confraternizações, convenções e festas de empresa, a Sonnora junta gerações na mesma pista. Quem viveu os anos 80 volta no tempo, e quem não viveu canta junto.</p>
+    <h3>Presença nas casas de espetáculos</h3>
+    <p>Hard Rock Café, Republic Pub, Mooca Music Hall e Kremlin Gastropub já receberam a banda mais de uma vez. O público canta do primeiro acorde ao bis, e as casas chamam de novo.</p>
+    <h3>Do seu evento a qualquer canto do país</h3>
+    <p>A Sonnora se apresenta no Brasil todo, em shows abertos, eventos de empresa e festas particulares.</p>
+  </div>
+  <!-- para usar outra foto, troque o src; foto comum (sem recorte) preenche o quadro inteiro -->
+  <div class="crew">
+    <figure class="f-voz"><img src="assets/manalves.webp?v=3" alt="Man Alves, vocalista da Sonnora, de óculos escuros, cantando ao microfone" width="647" height="790" loading="lazy"><figcaption>Man Alves<small>Vocal</small></figcaption></figure>
+    <figure class="f-guitarra"><img src="assets/leo.webp?v=2" alt="Leo Diaz, da Sonnora, cantando e tocando guitarra" width="732" height="900" loading="lazy"><figcaption>Leo Diaz<small>Guitarra e backing vocal</small></figcaption></figure>
+    <figure class="f-baixo"><img src="assets/alexandre.webp?v=2" alt="Alexandre Favero, da Sonnora, tocando contrabaixo" width="655" height="855" loading="lazy"><figcaption>Alexandre Favero<small>Contrabaixo e backing vocal</small></figcaption></figure>
+    <figure class="f-teclas"><img src="assets/andre.webp?v=2" alt="Andre Infantini, da Sonnora, tocando sintetizador" width="839" height="895" loading="lazy"><figcaption>Andre Infantini<small>Teclados, programação de synths <br>e backing vocal</small></figcaption></figure>
+    <figure class="f-bateria"><img src="assets/sandro.webp?v=2" alt="Sandro Oliveira, da Sonnora, na bateria" width="722" height="910" loading="lazy"><figcaption>Sandro Oliveira<small>Bateria</small></figcaption></figure>
+  </div>
+</section>
+
+<section class="insta" id="instagram" lang="pt-BR" hidden>
+  <div><h2>Sintonize <br>com a banda</h2><p>A Sonnora ao vivo, nos vídeos do nosso Instagram. Acesse e veja tudo sobre&nbsp;a&nbsp;banda.<br>Escolha um canal e aumente o som.</p></div>
+  <div class="tv" id="tv"><div class="sala" aria-hidden="true"><div class="cena"><picture><source media="(max-width:760px)" srcset="assets/sala-m.webp?v=13"><source media="(max-width:1000px)" srcset="assets/sala-t.webp?v=13"><img src="assets/sala.webp?v=13" alt="" loading="lazy" decoding="async"></picture><picture><source media="(max-width:760px)" srcset="assets/sala-m-tv.webp?v=13"><source media="(max-width:1000px)" srcset="assets/sala-t-tv.webp?v=13"><img src="assets/sala-tv.webp?v=13" alt="" loading="lazy" decoding="async"></picture></div></div><div class="ant" aria-hidden="true"><i></i><i></i></div>
+    <div class="face"><div class="bez"><div class="crt" id="crt"></div></div>
+      <div class="pan" id="tvPan" hidden>
+        <div class="sel"><button class="dl" id="tvCh" aria-label="Seletor de canal: próximo"><span></span></button><em>Canal</em></div>
+        <div class="sel sm"><button class="dl" id="tvCor" aria-label="Cor: normal"><span></span></button><em id="corT">Cor</em></div>
+        <div class="keys"><button id="tvPrev" aria-label="Post anterior">‹</button><button id="tvNext" aria-label="Próximo post">›</button><button id="tvAll">Videowall</button></div>
+        <div class="grille" aria-hidden="true"></div>
+        <button class="pw" id="tvPw" aria-pressed="true"><i></i>Power</button></div>
+      <div class="ctl"><span id="igCh" role="status">Sem sinal</span><a id="igLink" target="_blank" rel="noopener" hidden></a><b aria-hidden="true">Sonnora <small>Color</small></b></div></div>
+    <div class="feet" aria-hidden="true"></div></div>
+</section>
+
+<section class="cinetela" id="telao" lang="pt-BR">
+  <div class="fundo" id="palco"><i class="chuvisco"></i><div class="filme"><div id="filme"></div></div><div class="filme"><div id="filme2"></div></div><i class="nevoa"></i><div class="regressiva" aria-hidden="true"><b>3</b></div><button type="button" class="tl-meio" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="i-play" d="M7 4v16l13-8z"/><path class="i-pause" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button></div>
+  <header>
+    <h2><span class="exp"><img src="assets/logo-sonnora-bloco.svg" alt="Sonnora" width="732" height="483">EXP</span>Os clipes, filmes e referências vão para o telão e todo mundo se emociona</h2>
+    <div><p>Junto às imagens produzidas e sincronizadas com a apresentação da banda, as letras das canções aparecem e chamam o público para cantar e a festa fica completa!</p><button class="btn solid ouvir" type="button">Viva a experiência</button></div>
+  </header>
+  <div class="tl" role="group" aria-label="Controles do vídeo">
+    <button type="button" class="tl-play" aria-label="Pausar"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4v16l13-8z"/><path class="i-pause" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+    <span class="tl-now">0:00</span>
+    <input class="tl-bar" type="range" min="0" max="100" step="1" value="0" aria-label="Progresso do vídeo">
+    <span class="tl-end">0:00</span>
+    <button type="button" class="tl-mute" aria-label="Tirar o som"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9z"/><path class="i-som" d="M15 8.5a4.5 4.5 0 0 1 0 7M17.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2"/><path class="i-mudo" d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+    <input class="tl-vol" type="range" min="0" max="100" value="85" aria-label="Volume">
+    <button type="button" class="tl-full" aria-label="Tela cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button>
+  </div>
+</section>
+
+<section class="duo" id="projetos" lang="pt-BR">
+  <header>
+    <h2>Tributos especiais</h2>
+    <p style="text-wrap:balance">A Sonnora apresenta o melhor dos anos 80 e tributos especiais.</p>
+  </header>
+  <div class="halves">
+    <article class="half dm">
+      <img src="assets/depeche.webp" alt="" width="1200" height="1052" loading="lazy">
+      <div><h3>Depeche Mode <br>Tributo</h3><p>Um show intenso dedicado ao Depeche&nbsp;Mode.</p><a class="btn solid" href="#contato" data-show="Depeche Mode Tributo">Quero este show</a></div>
+    </article>
+    <article class="half psb">
+      <img src="assets/petshop.webp" alt="" width="1000" height="840" loading="lazy">
+      <div><h3>Pet Shop Boys <br>Tributo</h3><p>O pop eletrônico dos Pet Shop Boys em pocket show, um formato compacto e feito para dançar.</p><p>Pode ser contratado junto à apresentação do Projeto Sonnora&nbsp;EXP&nbsp;80.</p><a class="btn solid" href="#contato" data-show="Pet Shop Boys Tributo (pocket show)">Quero este show</a></div>
+    </article>
+  </div>
+</section>
+
+<!-- cinco retratos colados, de borda a borda -->
+<section class="retratos" aria-label="Retratos da banda">
+  <img src="assets/retrato-1.webp" alt="Integrante da Sonnora de jaqueta preta e óculos escuros, diante de asas iluminadas" width="496" height="751" loading="lazy">
+  <img src="assets/retrato-2.webp" alt="Integrante da Sonnora de chapéu e colete vermelho, em um sofá de couro" width="501" height="864" loading="lazy">
+  <img src="assets/retrato-3.webp" alt="Integrante da Sonnora de camisa estampada, com um copo à frente" width="503" height="849" loading="lazy">
+  <img src="assets/retrato-4.webp" alt="Integrante da Sonnora sentado no chão do bar, com o neon ao fundo" width="498" height="853" loading="lazy">
+  <img src="assets/retrato-5.webp" alt="Integrante da Sonnora de camiseta de rock e óculos, com o punho erguido" width="492" height="867" loading="lazy">
+</section>
+
+<section class="synth" id="synth">
+  <canvas id="road" aria-hidden="true"></canvas>
+  <h2>Playground 80</h2>
+  <p class="convite" lang="pt-BR">O sintetizador é seu: aperte o Play, gire os botões e desenhe o som na tela. <br>Em poucos segundos, você cria uma música com a cara dos anos 80.</p>
+  <div class="rack">
+    <div class="screen">
+      <canvas id="xy" tabindex="0" role="application" aria-label="Performance pad: left and right moves the filter, up and down adds echo and resonance. Use the arrow keys."></canvas>
+      <p id="xyhint" lang="pt-BR">Arraste para produzir livremente</p>
+    </div>
+    <div class="panels">
+      <fieldset class="pn green"><legend>Master</legend><div data-k="vol"></div><div data-k="bpm"></div><div data-k="tom"></div><div data-k="swing"></div></fieldset>
+      <fieldset class="pn coral wide"><legend>Filter</legend><div class="big" data-k="cutoff"></div><div data-k="res"></div><div data-k="lfo"></div><div class="seg" data-seg="ftype"></div><div data-k="lfoRate"></div></fieldset>
+      <fieldset class="pn blue wide"><legend>Arpeggio</legend><div class="big" data-k="arpMode"></div><div data-k="arpRate"></div><div data-k="arpOct"></div><div data-k="arpGate"></div><div data-k="arpRep"></div><div data-k="chance"></div><div data-k="jump"></div></fieldset>
+      <fieldset class="pn violet"><legend>Space</legend><div data-k="echo"></div><div data-k="echoTime"></div><div data-k="reverb"></div><div data-k="chorus"></div></fieldset>    </div>
+    <div class="lower">
+      <div class="main"><button id="play" class="play" aria-pressed="false"><i></i><span>Play</span></button><button id="random" class="play alt" lang="pt-BR">Trocar música</button></div>
+      <fieldset class="mix"><legend>Band</legend><div id="layers"></div></fieldset>
+      <fieldset class="beat"><legend id="deckName" aria-live="polite">Beat</legend><div class="stack"><div id="grid"></div><div id="voices" class="away"><span id="lnT">Line</span><div id="lines" role="group" aria-labelledby="lnT"></div><span id="sdT">Sound</span><div id="sounds" role="group" aria-labelledby="sdT"></div></div></div></fieldset>
+    </div>
+  </div>
+  <p class="status" id="status" role="status"></p>
+</section>
+
+<section class="dates" id="agenda" lang="pt-BR" hidden>
+  <img class="roda" src="assets/roda-vinho.webp" alt="Os cinco integrantes da Sonnora em roda, vistos de baixo" width="938" height="1677" loading="lazy">
+  <header><h2></h2><p></p></header>
+  <div class="months"></div>
+</section>
+
+<section class="contact" id="contato" lang="pt-BR">
+  <div class="talk">
+    <h2>Leve a <img class="logo-txt" src="assets/logo-sonnora-creme.svg" alt="Sonnora"> <br>para o seu evento</h2>
+    <p>Nos conte a data que gostaria de ter a banda em seu evento, a cidade e o tipo de festa.</p>
+    <ul class="ways" id="ways"></ul>
+  </div>
+  <form id="ask">
+    <label class="w2">Seu nome<input name="nome" autocomplete="name" maxlength="80" required></label>
+    <label>Data do evento<input name="data" type="date"></label>
+    <label>Cidade<input name="cidade" autocomplete="address-level2" maxlength="80" required></label>
+    <label class="w2">Tipo de evento<select name="tipo"><option>Festa particular</option><option>Evento corporativo</option><option>Casamento</option><option>Bar ou casa de show</option><option>Outro</option></select></label>
+    <label class="w2">Mensagem (opcional)<textarea name="msg" rows="3" maxlength="600"></textarea></label>
+    <button class="btn solid w2">Enviar pelo WhatsApp</button>
+    <p class="w2" id="askMsg" role="status"></p>
+  </form>
+</section>
+
+<section class="disco" id="spotify" lang="pt-BR">
+  <div class="cena5">
+    <img class="sofa" src="assets/sofa-vinho.webp?v=3" alt="Os cinco integrantes da Sonnora em sofás de couro, à meia-luz" width="1300" height="1117" loading="lazy">
+    <ul class="clipes" aria-label="Clipes da Sonnora">
+      <li style="--luz:url(https://i.ytimg.com/vi/xNAsD1NTRgM/mqdefault.jpg)"><button type="button" data-clipe="xNAsD1NTRgM" aria-label="Assistir ao clipe de Em Algum Lugar"><span class="tela"><img src="https://i.ytimg.com/vi/xNAsD1NTRgM/mqdefault.jpg" alt="" width="320" height="180" loading="lazy"></span><span class="leg"><span><b>Em Algum Lugar</b><small>Clipe</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button></li>
+      <li style="--luz:url(https://i.ytimg.com/vi/jBJnMt9CcoE/mqdefault.jpg)"><button type="button" data-clipe="jBJnMt9CcoE" aria-label="Assistir ao clipe de Pequenas Caixas de Rancor"><span class="tela"><img src="https://i.ytimg.com/vi/jBJnMt9CcoE/mqdefault.jpg" alt="" width="320" height="180" loading="lazy"></span><span class="leg"><span><b>Pequenas Caixas de Rancor</b><small>Vídeo com letra</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button></li>
+      <li style="--luz:url(https://i.ytimg.com/vi/eytPRYhv9Tw/mqdefault.jpg)"><button type="button" data-clipe="eytPRYhv9Tw" aria-label="Assistir ao clipe de Não Temos Pressa"><span class="tela"><img src="https://i.ytimg.com/vi/eytPRYhv9Tw/mqdefault.jpg" alt="" width="320" height="180" loading="lazy"></span><span class="leg"><span><b>Não Temos Pressa</b><small>Vídeo com letra</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button></li>
+    </ul>
+  </div>
+  <div class="faixas">
+    <div>
+      <h2><img class="logo-txt" src="assets/logo-sonnora-creme.svg" alt="Sonnora"> em seu <br>projeto autoral</h2>
+      <p>Além dos clássicos 80, a Sonnora compõe e grava. O álbum Singularidade Groovitacional traz muito sintetizador e influência da disco, pop de todas as épocas.</p>
+      <div class="som" role="group" aria-label="Player do disco Singularidade Groovitacional">
+        <div class="s-topo">
+          <div class="toca"><img src="https://i.scdn.co/image/ab67616d00001e02e88ca72c4157cb9d0401ea48" alt="Capa do disco Singularidade Groovitacional" width="300" height="300" loading="lazy"></div>
+          <div>
+            <strong class="s-nome" aria-live="polite"></strong><span class="s-quem"></span>
+            <div class="s-linha"><span class="s-now">0:00</span><input class="s-bar" type="range" min="0" max="100" value="0" aria-label="Progresso da música"><span class="s-end">0:00</span></div>
+            <div class="s-botoes">
+              <button type="button" class="s-ant" aria-label="Música anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h2.600v14H5zM20 5v14L9 12z"/></svg></button>
+              <button type="button" class="s-play" aria-label="Tocar"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4v16l13-8z"/><path class="i-pause" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+              <button type="button" class="s-prox" aria-label="Próxima música"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.400 5H19v14h-2.600zM4 5l11 7-11 7z"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <ol class="lista"></ol>
+        <p class="s-nota" role="status"></p>
+      </div>
+      <a class="btn solid" href="https://open.spotify.com/intl-pt/artist/4KK6IDby8dyKrNlFZtSbJr" target="_blank" rel="noopener">Seguir no Spotify</a>
+    </div>
+  </div>
+</section>
+
+<section class="plutao" id="plutao" lang="pt-BR">
+  <div class="faixas">
+    <h2><img class="logo-txt" src="assets/logo-sonnora-creme.svg" alt="Sonnora"> e <br>Plutão Já Foi Planeta</h2>
+    <p>A banda Plutão Já Foi Planeta divide com a Sonnora Em Algum Lugar, a faixa que abre o disco. O encontro rendeu single, clipe e até apelido: Plutonnora.</p>
+  </div>
+  <ul class="reels" aria-label="Vídeos da parceria com a Plutão Já Foi Planeta">
+    <li><button type="button" class="reel"><span class="reel-v"></span><span class="leg"><span><b>Plutonnora</b><small>A parceria</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9z"/><path class="i-som" d="M15 8.500a4.500 4.500 0 0 1 0 7M17.500 5.500a8.500 8.500 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2"/><path class="i-mudo" d="M15.500 9.500l5 5M20.500 9.500l-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></button></li>
+    <li><button type="button" class="reel"><span class="reel-v"></span><span class="leg"><span><b>Gravação, parte 1</b><small>No estúdio</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9z"/><path class="i-som" d="M15 8.500a4.500 4.500 0 0 1 0 7M17.500 5.500a8.500 8.500 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2"/><path class="i-mudo" d="M15.500 9.500l5 5M20.500 9.500l-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></button></li>
+    <li><button type="button" class="reel"><span class="reel-v"></span><span class="leg"><span><b>Gravação, parte 2</b><small>No estúdio</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9z"/><path class="i-som" d="M15 8.500a4.500 4.500 0 0 1 0 7M17.500 5.500a8.500 8.500 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2"/><path class="i-mudo" d="M15.500 9.500l5 5M20.500 9.500l-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></button></li>
+  </ul>
+</section>
+</main>
+<footer><img src="assets/logo-sonnora.svg" alt="Sonnora"></footer>
+<button id="shareBtn" class="fab top" lang="pt-BR" aria-label="Compartilhar o site da Sonnora" title="Compartilhar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.200 10.900l7.600-4.300M8.200 13.100l7.600 4.300"/><circle cx="6" cy="12" r="2.600"/><circle cx="18" cy="5.400" r="2.600"/><circle cx="18" cy="18.600" r="2.600"/></svg></button>
+<dialog id="clipe" lang="pt-BR" aria-label="Clipe da Sonnora"><div class="quadro"><div class="cv"></div><i class="nevoa"></i></div><button type="button" class="sr">Fechar o clipe</button></dialog>
+<dialog id="share" lang="pt-BR" aria-labelledby="shT">
+  <div class="sh"><img id="cardImg" alt="Cartão de apresentação da Banda Sonnora" width="1080" height="1350" hidden>
+    <div class="sht"><h2 id="shT">Compartilhe a Sonnora</h2><p id="shareMsg" role="status"></p>
+      <button class="btn solid" id="shSend">Enviar</button><button class="link" id="shClose" tabindex="-1">Fechar</button></div></div>
+</dialog>
+<script src="config.js?v=83"></script><script src="posts.js?v=1798467267"></script><script src="agenda.js?v=1"></script><script src="synth.js?v=72"></script><script src="main.js?v=125"></script><script src="retratos.js?v=8"></script><script src="disco.js?v=9"></script><script src="plutao.js?v=1798467267"></script><script src="parceria.js?v=3"></script><script src="cordas.js?v=3"></script><script src="sala-mapa.js?v=13"></script><script src="sala.js?v=10"></script>
+</body></html>

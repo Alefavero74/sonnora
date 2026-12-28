@@ -1,0 +1,11 @@
+// Ajustes rápidos do site
+window.SONNORA = {
+  url: 'https://alefavero74.github.io/sonnora/',                 // endereço público do site, usado no link de compartilhar. Ex.: 'https://bandasonnora.com.br/'
+  whatsapp: '55119999999', // PROVISÓRIO, trocar pelo número real. Só números, com DDI e DDD. Ex.: 5511999999999. O formulário de contato envia para cá
+  telefones: [],           // telefones para ligação, com DDD. Ex.: ['(11) 99999-9999', '(11) 3333-3333']
+  instagram: 'bandasonnora_oficial', // usuário da banda, sem @. A TV mostra o perfil ao vivo (precisa ser público). Vazio = seção escondida no site publicado
+  telao: 'ZL9bpc_Xj04',    // código do vídeo do YouTube que passa no telão do show
+  musica: '',              // ex.: 'assets/musica.mp3'. Vazio = base original gerada pelo synth
+  musicaBpm: 118,          // andamento real da música acima
+  musicaInicio: 0          // segundo em que cai o primeiro tempo
+};
