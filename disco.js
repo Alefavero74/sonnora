@@ -49,6 +49,8 @@
 
   /* clipes: cada janelinha passa um trecho sem som, só enquanto está na tela; a imagem de capa cobre os primeiros segundos, quando o YouTube mostra o título */
   const START = 45, calm = matchMedia('(prefers-reduced-motion:reduce)').matches || navigator.connection?.saveData, box = document.querySelector('#clipe');
+  /* o YouTube escolhe a qualidade pelo tamanho do player: ele é montado grande e reduzido na tela, e já começa em alta */
+  const largo = (f, el, alvo) => f.style.setProperty('--k', Math.max(1, alvo / (el.clientWidth * devicePixelRatio || alvo)).toFixed(3)), HD = innerWidth > 700 ? 1920 : 1280;
   const wins = [...sec.querySelectorAll('[data-clipe]')].map(b => { const id = b.dataset.clipe, tela = b.querySelector('.tela'); let v = null, ok = false, see = false, run = 0, dur = 0;
     const tell = o => v?.contentWindow?.postMessage(JSON.stringify({ id: 1, channel: 'widget', ...o }), host), cmd = (func, ...args) => tell({ event: 'command', func, args }), rest = () => { clearTimeout(run); run = 0; tela.classList.remove('viva'); };
     const make = () => { v = document.createElement('iframe'); v.tabIndex = -1; v.title = 'Trecho do clipe, sem som'; v.setAttribute('aria-hidden', 'true'); v.allow = 'autoplay; encrypted-media';
@@ -59,7 +61,7 @@
         const i = d.event === 'onStateChange' ? { playerState: d.info } : d.info; if (!i || typeof i !== 'object') return; if (i.duration) dur = i.duration;
         if (i.playerState === 1 && !run) { cmd('unloadModule', 'captions'); run = setTimeout(() => tela.classList.add('viva'), 4500); } else if (i.playerState === 2 || i.playerState === 0) rest();
         if (dur > 60 && i.currentTime > dur - 14) { rest(); cmd('seekTo', START, true); cmd('playVideo'); } });
-      tela.prepend(v); };
+      largo(v, tela, 854); tela.prepend(v); };
     const set = on => { see = on; if (calm) return; if (on && !v) make(); else if (ok) cmd(on && !box.open ? 'playVideo' : 'pauseVideo'); };
     new IntersectionObserver(e => set(e.at(-1).isIntersecting), { threshold: .25 }).observe(b);
     b.onclick = () => abre(b);
@@ -86,7 +88,9 @@
     c = { b, f, t: 0, dur: 0, mudo: false, pausa: false, puxa: false, salto: null, ok: false, foi: false, em: Date.now() }; const eu = c;
     f.title = 'Clipe da Sonnora: ' + b.querySelector('b').textContent; f.tabIndex = -1; f.allow = 'autoplay; encrypted-media; fullscreen';
     f.src = `${host}/embed/${id}?` + new URLSearchParams({ enablejsapi: 1, autoplay: 1, controls: 0, disablekb: 1, fs: 0, rel: 0, playsinline: 1, iv_load_policy: 3, origin: location.origin });
-    if (+vv.value < 5) vv.value = 85; q.className = 'quadro'; cv.replaceChildren(f, img); box.showModal(); wins.forEach(w => w()); const de = sobre(b); b.classList.add('fora'); box.classList.add('aberto');
+    if (+vv.value < 5) vv.value = 85; q.className = 'quadro'; cv.replaceChildren(f, img); box.showModal(); largo(f, cv, HD);
+    /* capa em alta, quando o vídeo tem uma */
+    if (id !== 'xNAsD1NTRgM') { const g = new Image(); g.onload = () => { if (g.naturalWidth > 640) img.src = g.src; }; g.src = `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`; } else img.src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`; wins.forEach(w => w()); const de = sobre(b); b.classList.add('fora'); box.classList.add('aberto');
     anda(de, 'none').finished.then(() => { if (c === eu && !fechando) { q.classList.add('pronto'); $u('play').focus({ preventScroll: true }); } }, () => 0); acorda(); pinta();
     eu.ping = setInterval(() => diz({ event: 'listening' }), 200);
     /* navegador que barra o som: começa mudo, e o botão de som resolve */
@@ -96,7 +100,9 @@
     if (d.event === 'onError') return fecha();
     const i = d.event === 'onStateChange' ? { playerState: d.info } : d.info; if (!i || typeof i !== 'object') return;
     if (i.duration) c.dur = i.duration; if (i.currentTime != null) { if (c.salto == null || Math.abs(i.currentTime - c.salto) < 3) { c.salto = null; c.t = i.currentTime; } }
-    if (!c.foi && c.t > .05 && !c.pausa) { c.foi = true; q.classList.add('corre'); faz('unloadModule', 'captions'); nevoa(); }
+    if (!c.foi && c.t > .05 && !c.pausa) { c.foi = true; c.ini = Date.now(); faz('unloadModule', 'captions'); }
+    /* a capa só sai quando a imagem já chegou em alta, ou depois de 2,5 s */
+    if (i.playbackQuality) c.hd = /^(hd|high)/.test(i.playbackQuality); if (c.foi && !q.classList.contains('corre') && Date.now() - c.ini > (c.hd ? 900 : 2500)) { q.classList.add('corre'); nevoa(); }
     if (i.playerState === 0 || c.dur > 20 && c.t > c.dur - .9) return fecha(); /* sai antes das sugestões do YouTube */
     pinta(); });
   const fecha = () => { if (!box.open || fechando || !c) return; fechando = true; tela(false); const { b } = c; faz('pauseVideo'); clearInterval(c.ping); clearTimeout(c.plano); clearTimeout(nevoaT); clearTimeout(dormeT); q.className = 'quadro'; box.classList.remove('aberto');

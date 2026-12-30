@@ -5,6 +5,8 @@ window.SONNORA = {
   telefones: [],           // telefones para ligação, com DDD. Ex.: ['(11) 99999-9999', '(11) 3333-3333']
   instagram: 'bandasonnora_oficial', // usuário da banda, sem @. A TV mostra o perfil ao vivo (precisa ser público). Vazio = seção escondida no site publicado
   telao: 'ZL9bpc_Xj04',    // código do vídeo do YouTube que passa no telão do show
+  /* o que passa no telão antes do play: imagens ou vídeos curtos sem som (.mp4), na ordem */
+  takes: ['assets/telao/fundo.mp4'], // montagem feita por sonnora-guardado/telao-original/cortar.py; a capa é o .webp de mesmo nome
   musica: '',              // ex.: 'assets/musica.mp3'. Vazio = base original gerada pelo synth
   musicaBpm: 118,          // andamento real da música acima
   musicaInicio: 0          // segundo em que cai o primeiro tempo

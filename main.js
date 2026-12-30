@@ -52,15 +52,17 @@ $('#random').onclick = async () => {
 const showName = () => { const h = $('#xyhint'); h.hidden = false; h.textContent = `${song.name}, ${S.P.bpm} BPM`; };
 
 /* ---------- play ---------- */
-const ui = () => { const p = S.playing; press($('#play'), p); $('#play span').textContent = p ? 'Stop' : 'Play'; };
+const ui = () => { const p = S.playing; if (p) feito('play'); press($('#play'), p); $('#play span').textContent = p ? 'Stop' : 'Play'; };
 $('#play').onclick = () => { if (S.playing) { S.stop(); ui(); } else start(); };
 
 /* ---------- camadas e batida ---------- */
 /* o pad escolhe o instrumento e troca o painel ao lado; a chave embaixo liga e desliga o som dele */
 let inst = 'drums'; const sounding = k => S.on[k] && (!S.hasFile || !!S.touched[k]);
 const drawLayers = () => S.LAYERS.forEach(([k, n], i) => { const [pad, sw] = $$('button', $('#layers').children[i]), on = sounding(k); press(pad, k === inst); pad.classList.toggle('lit', on); press(sw, on); sw.textContent = on ? 'On' : 'Off'; });
-const pickInst = k => { inst = k; const d = k === 'drums'; $('#deckName').textContent = d ? 'Beat' : S.LAYERS.find(l => l[0] === k)[1]; $('#grid').inert = !d; $('#voices').inert = d; $('#grid').classList.toggle('away', !d); $('#voices').classList.toggle('away', d); if (!d) drawVoices(); drawLayers(); };
-S.LAYERS.forEach(([k, n]) => $('#layers').append(el('div', { className: 'lay' }, el('button', { type: 'button', className: 'pad', textContent: n, onclick() { if (!sounding(k)) S.layer(k); pickInst(k); } }), el('button', { type: 'button', className: 'sw', ariaLabel: `${n} sound`, onclick() { S.layer(k); drawLayers(); } }))));
+const pickInst = k => { inst = k; const d = k === 'drums'; $('.beat').dataset.i = k; $('#deckName').textContent = d ? 'Beat' : S.LAYERS.find(l => l[0] === k)[1]; $('#grid').inert = !d; $('#voices').inert = d; $('#grid').classList.toggle('away', !d); $('#voices').classList.toggle('away', d); if (!d) drawVoices(); drawLayers(); };
+const ICO = { drums: 'M4 9.500c0-2 3.600-3.500 8-3.500s8 1.500 8 3.500-3.600 3.500-8 3.500-8-1.500-8-3.500zM4 9.500V17c0 2 3.600 3.500 8 3.500s8-1.500 8-3.500V9.500M8 12.700v7.200M16 12.700v7.200M12 9 5 2M12 9l7-7', bass: 'M6 9.500a2 2 0 1 0 2-2.300C6.500 7 5.500 8.200 6 9.500zM6 9C5.500 5.500 8 3.500 11 3.500c3.500 0 5.500 2.500 5.500 5.700C16.500 14.500 12 18.500 6 21M20 7v.1M20 12v.1', chords: 'M3 5h18v14H3zM9 5v14M15 5v14M7.500 5v8h3V5M13.500 5v8h3V5', arp: 'M3 19h4.500v-5H12V9h4.500V4H21', lead: 'M2.500 15 8 6v12l6.500-12v12L21 7.500' };
+let feito = () => { };
+S.LAYERS.forEach(([k, n]) => $('#layers').append(el('div', { className: 'lay i-' + k }, el('button', { type: 'button', className: 'pad', innerHTML: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[k]}"/></svg><span>${n}</span><i></i>`, onclick() { if (!sounding(k)) S.layer(k); pickInst(k); feito('banda'); } }), el('button', { type: 'button', className: 'sw', ariaLabel: `${n} sound`, onclick() { S.layer(k); drawLayers(); feito('banda'); } }))));
 /* linhas e timbres do instrumento escolhido. No arpejo, a linha gira os próprios botões do painel Arpeggio */
 const ARP = ['arpMode', 'arpRate', 'arpOct', 'arpGate', 'arpRep', 'jump'], own = () => song.p, lineOf = k => k === 'arp' ? S.LINES.arp.findIndex((l, i) => ARP.every(p => Math.abs((l || own())[p] - S.P[p]) < .001)) : S.sel[k][0];
 const go = () => { if (!S.playing) start(); };
@@ -74,9 +76,11 @@ for (let i = 0; i < 6; i++) {
   $('#sounds').append(el('button', { type: 'button', onclick() { S.sel[inst][1] = i; if (!sounding(inst)) { S.layer(inst); drawLayers(); } drawVoices(); go(); } }));
 }
 const cells = {};
-for (const k in S.beat) { const row = el('div', { className: 'row' }, el('span', { textContent: k })); cells[k] = S.beat[k].map((_, i) => { const b = el('button', { type: 'button', ariaLabel: `${k}, step ${i + 1}`, onclick() { S.beat[k][i] = !S.beat[k][i]; S.edited = true; drawGrid(); } }); row.append(b); return b; }); $('#grid').append(row); }
+for (const k in S.beat) { const row = el('div', { className: 'row' }, el('span', { textContent: k })); cells[k] = S.beat[k].map((_, i) => { const b = el('button', { type: 'button', ariaLabel: `${k}, step ${i + 1}`, onclick() { S.beat[k][i] = !S.beat[k][i]; S.edited = true; drawGrid(); feito('batida'); } }); row.append(b); return b; }); $('#grid').append(row); }
 const drawGrid = () => { for (const k in cells) cells[k].forEach((b, i) => press(b, S.beat[k][i])); }; drawGrid(); pickInst('drums');
 
+/* o medidor de cada instrumento pula quando ele toca */
+const medidor = $$('#layers .pad i'), pulsa = st => { if (!calm && rackSeen) S.LAYERS.forEach(([k], i) => { if (sounding(k) && (k === 'drums' ? Object.values(S.beat).some(r => r[st]) : S.notes(k, Math.max(0, lineOf(k)), own()).some(n => Math.floor(n[0]) === st))) medidor[i].animate([{ clipPath: `inset(${k === 'drums' && !S.beat[Object.keys(S.beat)[0]][st] ? 40 : 0}% 0 0)` }, { clipPath: 'inset(86% 0 0)' }], { duration: 420, easing: 'cubic-bezier(.2,.6,.4,1)' }); }); };
 let rackSeen = false; new IntersectionObserver(e => rackSeen = e[0].isIntersecting).observe($('.rack'));
 
 /* ---------- a música no link: semente ~ botões mexidos ~ batida ~ camadas mudas ---------- */
@@ -94,10 +98,19 @@ const loadSong = t => {
 /* ---------- pad XY: os botões que ele comanda giram junto ---------- */
 const xyc = $('#xy'), xg = xyc.getContext('2d'); let cur = null, trail = [];
 const LIVE = ['cutoff', 'res', 'echo'], drive = v => { S.xy(v); for (const k of LIVE) { K[k](); $(`[data-k=${k}]`).classList.toggle('live', !!v); } };
-const mv = e => { const r = xyc.getBoundingClientRect(); cur = { x: Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), y: Math.max(0, Math.min(1, 1 - (e.clientY - r.top) / r.height)) }; drive(cur); };
+let mexeu = 0; const mv = e => { $('#xyhint').hidden = true; if (++mexeu > 14) feito('tela'); const r = xyc.getBoundingClientRect(); cur = { x: Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), y: Math.max(0, Math.min(1, 1 - (e.clientY - r.top) / r.height)) }; drive(cur); };
 xyc.onpointerdown = e => { xyc.setPointerCapture(e.pointerId); $('#xyhint').hidden = true; mv(e); if (!S.playing) start(); };
-xyc.onpointermove = e => cur && mv(e); const off = () => { cur = null; drive(null); }; xyc.onpointerup = xyc.onpointercancel = off; xyc.onblur = off;
+/* com a música tocando basta passar o mouse; parada, ou no toque, é clicar e arrastar */
+xyc.onpointermove = e => { if (cur || e.pointerType === 'mouse' && S.playing) mv(e); }; const off = () => { cur = null; drive(null); }; xyc.onpointerup = xyc.onpointercancel = off; xyc.onblur = off; xyc.onpointerleave = e => { if (!xyc.hasPointerCapture(e.pointerId)) off(); };
 xyc.onkeydown = e => { const q = { ArrowLeft: [-.05, 0], ArrowRight: [.05, 0], ArrowUp: [0, .05], ArrowDown: [0, -.05] }[e.key]; if (!q) return; e.preventDefault(); cur = cur || { x: .6, y: .3 }; cur = { x: Math.max(0, Math.min(1, cur.x + q[0])), y: Math.max(0, Math.min(1, cur.y + q[1])) }; drive(cur); };
+/* dicas do Playground: ponto, linha e texto. Cada uma some quando o visitante faz o que ela ensina; o botão chama todas de volta */
+{ const rk = $('.rack'), bt = $('.synth .dicas-bt'), mouse = matchMedia('(hover:hover)').matches; $('#xyhint').textContent = mouse ? 'Dê o Play e passe o mouse aqui para mudar o som' : 'Arraste o dedo aqui para mudar o som';
+  const TX = { play: ['Comece pelo Play', 'A música toca na hora. Em Trocar música, você ganha outra.'], tela: ['Mude o som na tela', (mouse ? 'Passe o mouse' : 'Arraste o dedo') + ' por ela. Para os lados, o som abre e fecha. Para cima, ganha eco.'], banda: ['Escolha os instrumentos', 'Clique em um deles para trocar a melodia e o timbre. A chave embaixo liga e desliga.'], batida: ['Monte a sua batida', 'Clique em Drums e acenda os quadradinhos. Cada um é um tempo do ritmo.'] };
+  let cx = null; const lembra = () => { try { localStorage.sonnoraPlay = 1; } catch { } }, fecha = () => { if (!cx) return; const v = cx; cx = null; press(bt, false); lembra(); v.classList.add('sai'); setTimeout(() => v.remove(), 400); };
+  const abre = () => { cx = el('div', { className: 'ensina', innerHTML: Object.entries(TX).map(([k, [a, b]]) => `<div class="en-${k}"><i></i><u></u><p><b>${a}</b>${b}</p></div>`).join('') }); rk.append(cx); press(bt, true); };
+  feito = k => { const d = cx?.querySelector('.en-' + k + ':not(.ok)'); if (!d) return; d.classList.add('ok'); if (!cx.querySelector('div:not(.ok)')) setTimeout(fecha, 500); };
+  bt.onclick = () => cx ? fecha() : abre(); let nova = true; try { nova = !localStorage.sonnoraPlay; } catch { }
+  if (nova) new IntersectionObserver((e, o) => { if (e.at(-1).isIntersecting) { o.disconnect(); if (!cx) abre(); lembra(); } }, { threshold: .35 }).observe(rk); }
 /* arraste um mp3 sobre o synth para testar uma música */
 const rack = $('.rack'); rack.ondragover = e => e.preventDefault();
 rack.ondrop = async e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (!f) return; S.onstatus('Loading ' + f.name); try { await S.load(f); S.onstatus('Playing ' + f.name); drawLayers(); ui(); } catch { S.onstatus('That file did not open. Try MP3 or WAV.'); } };
@@ -139,11 +152,28 @@ const fog = el('canvas', { width: 256, height: 256 }); (() => {
   g.putImageData(im, 0, 0);
 })();
 const dust = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), z: .3 + Math.random() * .9, p: Math.random() * 9 }));
+/* luz de palco: três refletores (esquerda, centro, direita) que trocam de cor devagar, um depois do outro, e varrem de leve a cena.
+   Cada cena é [cor esquerda, cor centro, cor direita, força]; a primeira é o vermelho da foto. De tempos em tempos, três clarões curtos:
+   menos de três por segundo e longe do branco total, dentro do limite seguro para quem é sensível a luz piscando */
+const CENAS = [[[255, 30, 52], [255, 36, 60], [255, 40, 110], .25], [[255, 40, 150], [214, 40, 255], [96, 70, 255], .8], [[255, 138, 30], [255, 60, 40], [255, 40, 130], .75], [[40, 110, 255], [120, 70, 255], [255, 40, 150], .85], [[255, 36, 60], [255, 50, 120], [255, 150, 40], .6], [[20, 190, 230], [60, 100, 255], [190, 50, 255], .85]];
+const pc = $('#palcoLuz'), pg = pc.getContext('2d'), luzes = CENAS[0].slice(0, 3).map(c => c.slice()), DURA = 9; let forcaLuz = .25, palcoT = 0, estrobo = 24, clarao = 0;
+function drawPalco(dt) {
+  palcoT += Math.max(0, dt); const k = Math.floor(palcoT / DURA), p = palcoT % DURA, a = CENAS[k % CENAS.length], b = CENAS[(k + 1) % CENAS.length], sua = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+  for (let i = 0; i < 3; i++) { const f = sua((p - 4 - i * .7) / 3.4); for (let c = 0; c < 3; c++) luzes[i][c] = a[i][c] + (b[i][c] - a[i][c]) * f; } forcaLuz = a[3] + (b[3] - a[3]) * sua((p - 4) / 4.5);
+  /* clarões: 0,42 s entre um e outro */
+  const e = palcoT - estrobo; clarao = 0; if (e >= 0) { for (let i = 0; i < 3; i++) { const q = e - i * .42; if (q >= 0) clarao = Math.max(clarao, Math.exp(-q * 13) * (1 - i * .12)); } if (e > 1.6) estrobo = palcoT + 26 + Math.random() * 18; }
+  const w = pc.width, h = pc.height; pg.globalCompositeOperation = 'source-over'; pg.clearRect(0, 0, w, h);
+  [[.12, .30], [.55, .16], [.94, .34]].forEach(([x, y], i) => { const cx = w * (x + Math.sin(palcoT * (.21 + i * .04) + i * 2) * .07), cy = h * (y + Math.sin(palcoT * .17 + i) * .06), r = w * .5, g = pg.createRadialGradient(cx, cy, 0, cx, cy, r), c = luzes[i].map(Math.round).join(); g.addColorStop(0, `rgba(${c},${forcaLuz})`); g.addColorStop(.55, `rgba(${c},${forcaLuz * .72})`); g.addColorStop(1, `rgba(${c},0)`); pg.fillStyle = g; pg.fillRect(0, 0, w, h); });
+}
 function drawFx(T, dt, live) {
+  if (!calm) drawPalco(dt);
   FH = Math.round(FW * H / W); if (fc.height !== FH) { fc.width = FW; fc.height = FH; }
   const g = fg2, e = live ? .35 + kick * .65 : .45; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, FW, FH); g.globalCompositeOperation = 'lighter';
   const pf = FH * 1.1; for (const [sp, al, yo] of [[9, .34, .12], [-15, .24, .42]]) { g.globalAlpha = al * (.75 + e * .4); const o = ((T * sp) % (pf * 1.6) + pf * 1.6) % (pf * 1.6); for (let x = o - pf * 1.6; x < FW; x += pf * 1.6) g.drawImage(fog, x, FH * yo, pf * 1.6, pf * .75); }
-  for (let i = 0; i < 6; i++) { const x0 = FW * (.08 + i * .17), a = Math.sin(T * (.22 + i * .05) + i * 2.1) * .42, L = FH * .85, s = .05 + lv[i] * .05, gr = g.createLinearGradient(x0, 0, x0 + a * L, L), c = i % 3 === 1 ? '150,70,255' : '255,40,56'; gr.addColorStop(0, `rgba(${c},${.34 * (.4 + lv[i])})`); gr.addColorStop(1, `rgba(${c},0)`); g.globalAlpha = 1; g.fillStyle = gr; g.beginPath(); g.moveTo(x0 - 2, -4); g.lineTo(x0 + 2, -4); g.lineTo(x0 + (a + s) * L, L); g.lineTo(x0 + (a - s) * L, L); g.fill(); }
+  for (let i = 0; i < 6; i++) { const x0 = FW * (.08 + i * .17), a = Math.sin(T * (.22 + i * .05) + i * 2.1) * .42, L = FH * .85, s = .05 + lv[i] * .05, gr = g.createLinearGradient(x0, 0, x0 + a * L, L), c = luzes[i >> 1].map(Math.round).join(); gr.addColorStop(0, `rgba(${c},${.34 * (.4 + lv[i])})`); gr.addColorStop(1, `rgba(${c},0)`); g.globalAlpha = 1; g.fillStyle = gr; g.beginPath(); g.moveTo(x0 - 2, -4); g.lineTo(x0 + 2, -4); g.lineTo(x0 + (a + s) * L, L); g.lineTo(x0 + (a - s) * L, L); g.fill(); }
+  /* a cor dos refletores também acende os brilhos; o clarão é um banho rápido de luz fria vindo do alto */
+  for (const [i, x] of [[0, .06], [2, .96]]) { const r = FW * .46, g3 = g.createRadialGradient(FW * x, FH * .12, 0, FW * x, FH * .12, r), c = luzes[i].map(Math.round).join(); g3.addColorStop(0, `rgba(${c},.30)`); g3.addColorStop(1, `rgba(${c},0)`); g.globalAlpha = 1; g.fillStyle = g3; g.fillRect(0, 0, FW, FH); }
+  if (clarao > .01) { const g4 = g.createLinearGradient(0, 0, 0, FH); g4.addColorStop(0, 'rgba(214,226,255,.46)'); g4.addColorStop(.6, 'rgba(214,226,255,.20)'); g4.addColorStop(1, 'rgba(214,226,255,0)'); g.globalAlpha = clarao; g.fillStyle = g4; g.fillRect(0, 0, FW, FH); }
   for (const d of dust) { d.y -= dt * .018 * d.z; d.x += dt * .012 * Math.sin(T * .4 + d.p); if (d.y < 0) { d.y = 1; d.x = Math.random(); } g.globalAlpha = (.18 + .3 * Math.sin(T * 1.3 + d.p) ** 2) * d.z; g.fillStyle = '#ffb3a0'; g.fillRect(d.x * FW, d.y * FH, d.z * 1.5, d.z * 1.5); }
   const fy = FH * (mob() ? .47 : .46), fx = FW * (.66 - px * .1), fl = g.createLinearGradient(0, 0, FW, 0); fl.addColorStop(0, 'rgba(255,30,50,0)'); fl.addColorStop(Math.max(.1, Math.min(.9, fx / FW)), 'rgba(255,150,140,1)'); fl.addColorStop(1, 'rgba(255,30,50,0)');
   g.fillStyle = fl; g.globalAlpha = .1 + .6 * (live ? kick : .12); g.fillRect(0, fy, FW, 1.2); g.globalAlpha *= .22; g.fillRect(0, fy - 5, FW, 11); g.globalAlpha = 1;
@@ -155,7 +185,7 @@ let last = performance.now(), sy = scrollY, sv = 0, kick = 0, cs = -1, fxOnce = 
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now; const T = now / 1000, live = S.playing && S.an;
   if (S.an) { S.an.getByteFrequencyData(fq); S.an.getByteTimeDomainData(tm); }
-  if (live) while (S.queue.length && S.queue[0].t <= S.ctx.currentTime) { const q = S.queue.shift(); if (cs >= 0) for (const k in cells) cells[k][cs].classList.remove('now'); cs = q.st; for (const k in cells) cells[k][cs].classList.add('now'); $('#lines').style.setProperty('--s', cs); if (q.k || S.hasFile && cs % 4 === 0) kick = 1; if (q.hit) kick = 1.7; }
+  if (live) while (S.queue.length && S.queue[0].t <= S.ctx.currentTime) { const q = S.queue.shift(); if (cs >= 0) for (const k in cells) cells[k][cs].classList.remove('now'); cs = q.st; for (const k in cells) cells[k][cs].classList.add('now'); $('#lines').style.setProperty('--s', cs); pulsa(cs); if (q.k || S.hasFile && cs % 4 === 0) kick = 1; if (q.hit) kick = 1.7; }
   else if (cs >= 0) { for (const k in cells) cells[k][cs].classList.remove('now'); cs = -1; $('#lines').style.setProperty('--s', -9); }
   kick *= Math.exp(-dt * 7);
   RNG.forEach(([a, b], i) => { let e = 0; if (live) { for (let k = a; k < b; k++) e += fq[k]; e /= (b - a) * 255; avg[i] += (e - avg[i]) * .02; e = Math.max(0, Math.min(1, .28 + (e - avg[i]) * 4)); } else e = calm ? 0 : .13 + .13 * Math.sin(T * 1.7 - i * .8); lv[i] += (e * .8 - lv[i]) * (e > lv[i] ? .5 : .16); });
@@ -208,8 +238,8 @@ async function card(w, h) {
   fill(grad(by - 40 * q, h, [0, '#08020400'], [tall ? .42 : .5, '#080204d0'], [1, '#080204']), by - 40 * q);
   /* apresentação da banda */
   const pad = tall ? 64 : 48, text = (s, y, px, color, f = 'Antonio', wt = 400) => { const fit = () => g.font = `${wt} ${px}px "${f}"`; fit(); const larg = g.measureText(s).width; if (larg > w - 2 * pad) { px *= (w - 2 * pad) / larg; fit(); } g.fillStyle = color; g.fillText(s, pad, y); }; g.textBaseline = 'alphabetic'; g.shadowColor = '#000c'; g.shadowBlur = 18;
-  if (tall) { text('80s synth pop, ao vivo', h - 150, 128, '#fff1e8', 'Antonio', 700); text('A noite em que todo mundo volta para a melhor época de suas vidas.', h - 74, 47, '#ff9a84'); }
-  else { text('80s synth pop, ao vivo', h - 112, 90, '#fff1e8', 'Antonio', 700); text('A noite em que todo mundo volta para a melhor época de suas vidas.', h - 52, 37, '#ff9a84'); }
+  if (tall) { text('80s synth pop, ao vivo', h - 150, 128, '#fff1e8', 'Antonio', 700); text('A noite em que todo mundo volta para a melhor época de suas vidas.', h - 74, 47, '#86eb19'); }
+  else { text('80s synth pop, ao vivo', h - 112, 90, '#fff1e8', 'Antonio', 700); text('A noite em que todo mundo volta para a melhor época de suas vidas.', h - 52, 37, '#86eb19'); }
   g.shadowBlur = 0;
   return c;
 }
@@ -293,21 +323,38 @@ new IntersectionObserver(e => $('#shareBtn').classList.toggle('top', e.at(-1).is
     f.onload = () => setTimeout(() => box.classList.add('ok'), 2500); return f; // o normal é aparecer antes, quando chega a altura
   };
   addEventListener('message', e => { if (e.origin !== IG) return; for (const [f, box] of frames) if (f.contentWindow === e.source) try { const d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data, h = +d.details?.height; if (d.type === 'MEASURE' && h > 260 && h < 1600) { f.H = h; fit(box, f); box.classList.add('ok'); } } catch {} });
-  /* vídeo num player nosso, que começa sozinho. Se o endereço venceu, entra o quadro do Instagram */
-  const clip = (i, box) => {
-    const v = el('video', { src: data[i].video, loop: true, playsInline: true, preload: 'auto' }); v.setAttribute('aria-label', `Vídeo ${i + 1} da Banda Sonnora`); box.append(v);
-    v.onloadeddata = () => box.classList.add('ok'); v.onerror = () => { v.replaceWith(); frame(posts[i], box, i + 1); grow(box); }; return v;
+  /* canal: só a capa e um play discreto. O vídeo é pedido no clique e entra por cima da capa quando o primeiro quadro está pronto. Se o endereço venceu, entra o quadro do Instagram */
+  const avisa = on => dispatchEvent(new CustomEvent('tv:video', { detail: on }));
+  /* o que mais demora é abrir a conexão com o servidor do Instagram: ela é aberta antes do clique, sem baixar o vídeo */
+  const liga = i => { if (!/^http/.test(data[i]?.video || '')) return; const l = el('link', { rel: 'preconnect', href: new URL(data[i].video).origin }); document.head.append(l); setTimeout(() => l.remove(), 9000); };
+  const capa = (i, box) => { liga(i);
+    const bt = el('button', { type: 'button', className: 'tvplay', ariaLabel: `Assistir ao vídeo ${i + 1}` }); bt.innerHTML = '<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>'; box.classList.add('ok');
+    if (data[i].capa) { const g = el('img', { alt: '', decoding: 'sync', src: data[i].capa }); g.onerror = () => g.remove(); box.append(g); } box.append(bt); let v = null;
+    const oficial = () => { v?.remove(); v = null; avisa(false); bt.remove(); box.classList.remove('ok', 'tv-puxa'); frame(posts[i], box, i + 1); grow(box); };
+    let quer = false, vezes = 0, relogio = 0;
+    /* mouse na tela da TV: busca só o começo do arquivo. No clique, o resto */
+    const prepara = tudo => { if (v || !data[i].video) return; v = el('video', { src: data[i].video, loop: true, playsInline: true, preload: tudo ? 'auto' : 'metadata' }); v.setAttribute('aria-label', `Vídeo ${i + 1} da Banda Sonnora`); const eu = v;
+      v.onplaying = () => { if (shot !== box) return; clearInterval(relogio); box.classList.remove('tv-puxa'); box.classList.add('tv-roda', 'tv-vivo'); bt.ariaLabel = 'Pausar o vídeo'; avisa(true); };
+      v.onwaiting = () => shot === box && quer && box.classList.add('tv-puxa'); v.onpause = () => { if (shot !== box || !v.currentTime) return; box.classList.remove('tv-roda', 'tv-puxa'); bt.ariaLabel = 'Continuar o vídeo'; avisa(false); };
+      v.onerror = () => shot === box && v === eu && (quer ? oficial() : (v.remove(), v = null)); bt.before(v); };
+    bt.onpointerenter = e => e.pointerType === 'mouse' && prepara(false);
+    bt.onclick = () => { if (quer && v) return v.paused ? sound(v) : v.currentTime ? v.pause() : 0; if (!data[i].video) return oficial(); quer = true; prepara(true); v.preload = 'auto'; box.classList.add('tv-puxa'); avisa(true); sound(v);
+      /* conexão presa: em 4 s sem resposta, tenta por outra */
+      relogio = setInterval(() => { if (shot !== box || !v || v.readyState > 0 || ++vezes > 3) return clearInterval(relogio); v.load(); sound(v); }, 4000); };
+    return bt;
   };
+  /* ao sair do canal, o vídeo é solto de verdade: sem isso o navegador segue baixando */
+  const solta = () => { if (!shot) return; for (const [f, box] of frames) if (box === shot) frames.delete(f); const v = $('video', shot), s = shot; shot = null; s.remove(); if (v) { v.onerror = v.onpause = null; v.pause(); v.removeAttribute('src'); v.load(); avisa(false); } };
   const grow = now => { if (shot !== now) return; if (!now.classList.contains('ok')) return setTimeout(grow, 150, now); setTimeout(() => { if (shot !== now) return; now.classList.add('full'); frames.forEach((b, f) => b === now && fit(b, f)); }, 900); };
   let view = false;
-  const sound = v => { if (S.playing) { S.stop(); ui(); } v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); };
+  const sound = v => { if (S.playing) { S.stop(); ui(); } v.play().catch(e => { if (e.name === 'AbortError') return; v.muted = true; v.play().catch(() => {}); }); };
   /* mural parado, só com as capas: nenhum vídeo é baixado até o visitante escolher um. Fora da tela, o do canal pausa */
   const sync = () => { const s = shot && $('video', shot); if (s && !view) s.pause(); };
-  /* link na barra: o post do canal; no videowall, o próprio @ da banda abre o perfil */
-  function insta(i) { const a = $('#igLink'); a.href = i >= 0 ? `${IG}/p/${posts[i]}/` : `${IG}/${user}/`; a.textContent = i >= 0 ? 'Ver no Instagram' : '@' + user; const off = crt.classList.contains('off'); a.hidden = off; $('#igCh').hidden = i < 0 && !off; }
+  /* link na barra: sempre a página da banda no Instagram */
+  function insta(i) { const a = $('#igLink'); a.href = `${IG}/${user}/`; a.innerHTML = '<svg class="iglogo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.1" cy="6.9" r="1.25" fill="currentColor" stroke="none"/></svg>'; a.append('@' + user); a.ariaLabel = `Abrir a página da banda no Instagram, @${user}`; const off = crt.classList.contains('off'); a.hidden = false; $('#igCh').hidden = i < 0 && !off; }
   insta(-1);
   crt.classList.add('wall'); const mural = el('div', { className: 'mural' }); crt.append(mural);
-  const cells = posts.map((c, i) => { const box = el('div', { className: 'cell' }, el('button', { type: 'button', ariaLabel: `Tocar o vídeo ${i + 1} na TV`, onclick: () => tune(i) })); if (data[i].tipo === 'video') box.dataset.v = 1; mural.append(box); return box; });
+  const cells = posts.map((c, i) => { const box = el('div', { className: 'cell' }, el('button', { type: 'button', innerHTML: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', ariaLabel: `Tocar o vídeo ${i + 1} na TV`, onpointerenter: () => liga(i), onclick: () => tune(i, true) })); if (data[i].tipo === 'video') box.dataset.v = 1; mural.append(box); return box; });
   const ICO = { v: 'M7 4v16l13-8z', c: 'M12 21C5 15.500 2.500 12.500 2.500 8.800A5 5 0 0 1 12 6.600a5 5 0 0 1 9.500 2.200C21.500 12.500 19 15.500 12 21z', m: 'M12 3C6.500 3 2.500 6.600 2.500 11c0 2.500 1.300 4.700 3.400 6.200L5 21.500l4.600-2.700c.8.2 1.600.2 2.400.2 5.500 0 9.500-3.600 9.500-8S17.500 3 12 3z' };
   const stats = p => { const d = el('div', { className: 'st' }); [[p.views, 'v', 'visualizações', 'visualização'], [p.curtidas, 'c', 'curtidas', 'curtida'], [p.comentarios, 'm', 'comentários', 'comentário']].forEach(([n, k, t, t1]) => { if (n === '' || n == null) return; const r = el('p'); r.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[k]}"/></svg>`; r.append(el('b', { textContent: n }), el('span', { textContent: +n === 1 ? t1 : t })); d.append(r); }); return d; };
   /* seletor: 0 é o mural, os outros são os posts */
@@ -319,10 +366,10 @@ new IntersectionObserver(e => $('#shareBtn').classList.toggle('top', e.at(-1).is
   const CORES = [['', 'Cor', 'normal', 0], ['vivo', 'Vivo', 'viva', 60], ['pb', 'P&B', 'preto e branco', -60]]; let ci = 0;
   cor.onclick = () => { ci = (ci + 1) % 3; const [k, t, n, a] = CORES[ci]; crt.dataset.cor = k; $('#corT').textContent = t; cor.ariaLabel = `Cor: ${n}`; cor.style.setProperty('--a', a + 'deg'); };
   $('#tvPan').hidden = false; all.disabled = true;
-  const tune = i => {
-    if (shot) { for (const [f, box] of frames) if (box === shot) frames.delete(f); shot.remove(); shot = null; } const was = at; at = i; const on = i >= 0; power(true); mural.inert = on; mural.style.visibility = on ? 'hidden' : ''; all.disabled = !on; dial(); sync(); $('.osd', crt)?.remove(); label.textContent = on ? `Canal ${i + 1} de ${posts.length}` : `@${user}`; insta(i);
+  const tune = (i, ja) => {
+    solta(); const was = at; at = i; const on = i >= 0; power(true); mural.inert = on; mural.style.visibility = on ? 'hidden' : ''; all.disabled = !on; dial(); sync(); $('.osd', crt)?.remove(); label.textContent = on ? `Canal ${i + 1} de ${posts.length}` : `@${user}`; insta(i);
     if (!on) { if (was >= 0 && document.activeElement === all) $('button', cells[was]).focus({ preventScroll: true }); return; }
-    shot = el('div', { className: 'shot' }); crt.append(shot); if (data[i].video) { const v = clip(i, shot); v.onclick = () => v.paused ? sound(v) : v.pause(); sound(v); } else { frame(posts[i], shot, i + 1); grow(shot); } shot.append(stats(data[i])); const o = el('div', { className: 'osd', textContent: `CH ${i + 1}` }); o.setAttribute('aria-hidden', 'true'); crt.append(o); clearTimeout(osdT); osdT = setTimeout(() => o.remove(), 2200); if (mural.contains(document.activeElement) || document.activeElement === document.body) next.focus({ preventScroll: true });
+    shot = el('div', { className: 'shot' }); crt.append(shot); const bt = capa(i, shot); shot.append(stats(data[i])); const o = el('div', { className: 'osd', textContent: `CH ${i + 1}` }); o.setAttribute('aria-hidden', 'true'); crt.append(o); clearTimeout(osdT); osdT = setTimeout(() => o.remove(), 2200); if (mural.contains(document.activeElement) || document.activeElement === document.body) (ja ? bt : next).focus({ preventScroll: true }); bt.click(); /* trocou de canal, o vídeo já toca */
   }; dial();
   all.onclick = () => tune(-1); prev.onclick = () => tune(at > 0 ? at - 1 : posts.length - 1); next.onclick = () => tune((at + 1) % posts.length);
   $('#tv').onkeydown = e => { if (at < 0) return; if (e.key === 'Escape') tune(-1); else if (e.key === 'ArrowRight') next.click(); else if (e.key === 'ArrowLeft') prev.click(); };
@@ -378,13 +425,13 @@ new IntersectionObserver(e => $('#shareBtn').classList.toggle('top', e.at(-1).is
     small.addEventListener('change', lay); lay(); box.hidden = false;
   } }
 
-/* telão: vídeo do YouTube no fundo da seção, sem controles. São duas camadas do mesmo vídeo: uma mostra a cena, a outra prepara a próxima
-   escondida (até o YouTube recolher os controles) e entra em fade por cima. No play o texto some e o vídeo começa do início, com som */
+/* telão: com um .mp4 em takes (config.js), o fundo é esse arquivo do próprio site e o YouTube só entra no play. Sem ele, antes do play passam trechos dos filmes, sem som, em duas camadas: uma mostra a cena, a outra prepara a próxima escondida e entra em fusão.
+   Por baixo ficam as imagens de config.js, que abrem na hora e cobrem qualquer espera. Fora da tela, tudo para. No play o texto some e o vídeo começa do início, com som */
 { const sec = document.querySelector('#telao'), box = document.querySelector('#palco'), head = sec.querySelector('header'), play = sec.querySelector('.ouvir'), ui = sec.querySelector('.tl'), $t = c => ui.querySelector('.tl-' + c), pp = $t('play'), bar = $t('bar'), vol = $t('vol'), id = window.SONNORA?.telao;
-  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches || navigator.connection?.saveData;
-  const HOLD = 7500, CLEAN = 4500, FADE = 1800, scenes = [36, 113, 228, 168, 66]; /* trechos sem barras pretas; cada cena aparece uns 5 s depois do ponto marcado */ /* ms na tela, ms para limpar, ms de fade; segundos de cada cena */
-  const lay = [...box.querySelectorAll('.filme')].map(el => ({ el, yt: null, ready: false, since: 0, want: false }));
-  let front = null, next = null, shownAt = 0, n = 0, near = false, show = false, held = false, drag = false, t0 = 0, asked = false, dead = false;
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches || navigator.connection?.saveData, local = (window.SONNORA?.takes || []).some(x => /\.(mp4|webm)$/i.test(x)), quieto = calm || local;
+  const FADE = 1800, HOLD = 14000, CLEAN = 4500, scenes = [36, 113, 228, 168, 66]; /* fusão, tempo de cada cena e tempo escondida até o YouTube recolher os controles, em ms; início de cada cena, em segundos */
+  const lay = [...box.querySelectorAll('.filme:not(.take)')].map(el => ({ el, yt: null, ready: false, since: 0, want: false }));
+  let front = null, next = null, shownAt = 0, n = 0, vis = false, near = false, show = false, held = false, drag = false, t0 = 0, asked = false, dead = false;
   let custo = 0, carga = 0, pediu = 0; /* ms medidos: do pedido até a cena andar; da página até o primeiro vídeo tocar */
   const cue = (l, at) => { l.want = true; l.since = 0; l.t = Date.now(); l.yt.seekTo(at, true); l.yt.playVideo(); };
   const rest = l => { l.want = false; l.since = 0; if (l.ready) l.yt.pauseVideo(); };
@@ -392,7 +439,7 @@ new IntersectionObserver(e => $('#shareBtn').classList.toggle('top', e.at(-1).is
   const swap = () => { const old = front; front = next; next = null; shownAt = Date.now();
     if (old) old.el.className = 'filme sob';
     front.el.className = 'filme on'; box.classList.remove('espera');
-    setTimeout(() => { if (old && old !== front) { old.el.className = 'filme'; if (show || !near) rest(old); } }, FADE + 100); };
+    setTimeout(() => { if (old && old !== front) { old.el.className = 'filme'; rest(old); } }, FADE + 100); };
   const live = () => front, clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
   /* tela cheia; onde o navegador não deixa (iPhone), a seção ocupa a janela toda */
   const isFull = () => document.fullscreenElement === sec || sec.classList.contains('cheia');
@@ -413,7 +460,7 @@ new IntersectionObserver(e => $('#shareBtn').classList.toggle('top', e.at(-1).is
     if (pronto && vira - now > 450) vira = now + 450; if (now < vira) return false;
     if (k > 1) { k--; numero(now, pronto ? 450 : k < 3 ? 1700 : 1000); return false; }
     if (!pronto) numero(now, 1700); return pronto; };
-  const mode = s => { show = s; held = false; count(false); sec.classList.remove('pronto', 'pausado', 'cobre'); if (!s) full(false); sec.classList.toggle('tocando', s); head.inert = s; };
+  const mode = s => { show = s; held = false; count(false); sec.classList.remove('pronto', 'pausado', 'cobre'); if (!s) full(false); sec.classList.toggle('tocando', s); head.inert = s; if (s) clearTimeout(troca); else setTimeout(roda, 60); };
   /* player: mostra o estado real do vídeo */
   const paint = () => { const y = live()?.yt; if (!y) return; const d = Math.max(0, y.getDuration() - 2), mute = y.isMuted() || +vol.value === 0; /* os segundos finais ficam de fora */
     sec.classList.toggle('pausado', held); ui.classList.toggle('mudo', mute); pp.setAttribute('aria-label', held ? 'Tocar' : 'Pausar'); $t('mute').setAttribute('aria-label', mute ? 'Ligar o som' : 'Tirar o som');
@@ -430,26 +477,37 @@ new IntersectionObserver(e => $('#shareBtn').classList.toggle('top', e.at(-1).is
       const at = l.yt.getCurrentTime(), runs = l.yt.getPlayerState() === 1 && at > 0;
       if (k && !final) { if (!l.yt.isMuted()) l.yt.mute(); if (runs) pronto = true; if (!fim) return; final = true; return roll(); } /* fim da contagem: volta ao zero, já carregado e com som */
       if (runs && at < 8) { clearInterval(go); open(); } }, 40); };
-  const open = () => { count(false); if (next === front) front = null; swap(); front.el.classList.add('ja'); sec.classList.add('pronto'); wake(); paint(); mask(); pp.focus({ preventScroll: true }); };
-  const stop = () => { if (!show) return; const f = ui.contains(document.activeElement); mode(false); lay.forEach(l => { if (l.ready) l.yt.mute(); }); next = null; if (calm) lay.forEach(rest); else shownAt = Date.now(); if (f && near) play.focus({ preventScroll: true }); };
-  const tick = () => { if (dead || !near) return; const now = Date.now(); if (show && (next || !front || !sec.classList.contains('pronto'))) return; if (show) paint(); else if (!lay.every(l => l.ready)) return;
-    if (next) { if (!show && next.since && now - next.since > (front ? CLEAN : 200) && (!front || now - shownAt > HOLD)) { const first = !front; swap(); if (first) { front.el.classList.add('ja'); mask(); } } return; }
-    if (front && now - shownAt < FADE + 200) return;
-    if (show) { if (front.yt.getDuration() > 20 && front.yt.getCurrentTime() > front.yt.getDuration() - 1.8) { stop(); shownAt = 0; } return; } /* sai antes do fim, para não abrir sugestões */
-    if (calm) return;
-    next = front ? other(front) : lay[0]; next.yt.mute(); cue(next, scenes[n++ % scenes.length]); };
-  const fail = () => { dead = true; if (show) mode(false); lay.forEach(l => l.el.className = 'filme'); play.hidden = true; };
+  const open = () => { count(false); takes.forEach(x => x.m.pause?.()); if (next === front) front = null; swap(); front.el.classList.add('ja'); sec.classList.add('pronto'); wake(); paint(); mask(); pp.focus({ preventScroll: true }); };
+  const stop = () => { if (!show) return; const f = ui.contains(document.activeElement); mode(false); lay.forEach(l => { if (l.ready) l.yt.mute(); }); next = null; shownAt = Date.now(); if (quieto || !vis) sai(); if (f && near) play.focus({ preventScroll: true }); };
+  /* saiu da tela: as duas camadas param e as imagens voltam a cobrir */
+  const sai = () => { lay.forEach(l => { if (l.ready) rest(l); l.el.className = 'filme'; }); front = next = null; };
+  const tick = () => { if (dead || next && show) return; const now = Date.now();
+    if (show) { if (!front || !sec.classList.contains('pronto')) return; paint(); if (front.yt.getDuration() > 20 && front.yt.getCurrentTime() > front.yt.getDuration() - 1.8) stop(); return; } /* sai antes do fim, para não abrir sugestões */
+    if (quieto || !vis) return;
+    if (next) { if (next.since && now - next.since > (front ? CLEAN : 600) && (!front || now - shownAt > HOLD)) { const abre = !front; swap(); if (abre) mask(); } return; }
+    if (front && now - shownAt < HOLD - CLEAN - 1500) return;
+    const l = front ? other(front) : lay[0]; if (!l.ready) return; next = l; l.yt.mute(); cue(l, scenes[n++ % scenes.length]); };
+  /* takes: imagem ou vídeo curto (.mp4/.webm), um por vez, em fusão e com a câmera andando devagar; fora da tela, param */
+  const takes = []; let vez = -1, troca = 0;
+  const roda = () => { clearTimeout(troca); if (!near || show || front) return; const ok = takes.filter(x => x.pronto); if (!ok.length) return;
+    const i = (vez + 1) % ok.length, x = ok[i], de = ok[vez]; if (x !== de) { takes.forEach(y => y.el.classList.toggle('sob', y === de)); x.el.classList.remove('vai'); x.el.offsetWidth; x.el.classList.add('vai'); de?.el.classList.remove('on'); x.el.classList.add('on'); if (!calm) x.m.play?.().catch(() => 0); setTimeout(() => { if (de && de !== ok[vez]) { de.el.classList.remove('sob', 'vai'); de.m.pause?.(); } }, 1700); vez = i; } else if (!calm) x.m.play?.().catch(() => 0);
+    box.classList.remove('espera'); if (!calm) troca = setTimeout(roda, 5200); };
+  (window.SONNORA?.takes || []).forEach((src, i) => { const el = document.createElement('div'), v = /\.(mp4|webm)$/i.test(src), m = document.createElement(v ? 'video' : 'img'), x = { el, m, pronto: false }; el.className = 'filme take'; el.style.setProperty('--lado', i % 2 ? -1 : 1); if (v) { m.muted = m.loop = m.playsInline = true; m.preload = 'none'; m.poster = src.replace(/\.\w+$/, '.webp'); m.tabIndex = -1; m.setAttribute('aria-hidden', 'true'); } else { m.alt = ''; m.decoding = 'async'; }
+    /* vídeo: a capa (mesmo nome, .webp) abre na hora; o arquivo só é pedido quando a seção chega perto */
+    const capa = v ? new Image() : m; capa.onload = capa.onerror = () => { if (x.pronto) return; x.pronto = true; if (vez < 0 || takes.filter(y => y.pronto).length === 2) { if (vez < 0) roda(); else { clearTimeout(troca); troca = setTimeout(roda, 3500); } } }; m.src = src; if (v) capa.src = m.poster; el.append(m); lay[0].el.before(el); takes.push(x); });
+  const fail = () => { dead = true; if (show) mode(false); front = next = null; lay.forEach(l => l.el.className = 'filme'); play.hidden = true; };
   /* conversa direto com o vídeo incorporado, sem baixar os scripts do YouTube: a primeira cena entra bem antes */
   const host = 'https://www.youtube-nocookie.com';
   const wire = (l, auto) => { const f = document.createElement('iframe'), p = { state: -1, time: 0, dur: 0, muted: true, vol: 100, seek: null }; f.title = 'Vídeo do telão'; f.tabIndex = -1; f.allow = 'autoplay; encrypted-media';
-    f.src = `${host}/embed/${id}?` + new URLSearchParams({ enablejsapi: 1, autoplay: auto ? 1 : 0, mute: 1, start: scenes[0], controls: 0, disablekb: 1, fs: 0, rel: 0, playsinline: 1, iv_load_policy: 3, origin: location.origin });
+    f.src = `${host}/embed/${id}?` + new URLSearchParams({ enablejsapi: 1, autoplay: auto ? 1 : 0, mute: 1, start: local ? 0 : scenes[0], controls: 0, disablekb: 1, fs: 0, rel: 0, playsinline: 1, iv_load_policy: 3, origin: location.origin });
     const post = o => f.contentWindow?.postMessage(JSON.stringify({ id: 1, channel: 'widget', ...o }), host), send = (func, ...args) => post({ event: 'command', func, args });
     const state = s => { if (s === p.state) return; p.state = s;
       if (s === 1) { if (l.t) { custo = Date.now() - l.t; l.t = 0; } if (!carga && auto) { carga = Date.now() - pediu; try { localStorage.telaoCarga = carga; } catch { } } if (!l.since) l.since = Date.now(); if (l === front && sec.classList.contains('cobre')) mask(); if (auto) first(l); }
       else if (s === 2 && l.want && near) { l.since = 0; if (show && Date.now() - t0 < 2500) l.yt.mute(); l.yt.playVideo(); } }; /* navegador que barra o som: segue mudo */
     l.yt = { getPlayerState: () => p.state, getCurrentTime: () => p.time, getDuration: () => p.dur, isMuted: () => p.muted, playVideo: () => send('playVideo'), pauseVideo: () => send('pauseVideo'),
       seekTo: t => { p.seek = p.time = t; p.state = 3; send('seekTo', t, true); }, mute: () => { p.muted = true; send('mute'); }, unMute: () => { p.muted = false; send('unMute'); }, setVolume: v => { p.vol = v; send('setVolume', v); } };
-    const ping = setInterval(() => post({ event: 'listening' }), 200);
+    /* se o YouTube não responder em 7 s, pede de novo */
+    let abriu = false, vezes = 0; f.onload = () => abriu = true; const ping = setInterval(() => abriu && post({ event: 'listening' }), 200), denovo = setInterval(() => { if (l.ready || dead || ++vezes > 4) return clearInterval(denovo); abriu = false; f.src = f.src; }, 7000);
     addEventListener('message', e => { if (e.origin !== host || e.source !== f.contentWindow) return; let d; try { d = JSON.parse(e.data); } catch { return; }
       if (!l.ready) { l.ready = true; clearInterval(ping); ['onStateChange', 'onError'].forEach(x => send('addEventListener', x)); }
       if (d.event === 'onError') return fail();
@@ -457,12 +515,13 @@ new IntersectionObserver(e => $('#shareBtn').classList.toggle('top', e.at(-1).is
       if (i.duration) p.dur = i.duration;
       if (i.currentTime != null) { if (p.seek == null) p.time = i.currentTime; else if (i.currentTime > p.seek + .02 && i.currentTime < p.seek + 8) { p.seek = null; p.time = i.currentTime; if (!held || l !== front) state(1); } }
       if (i.playerState != null && !(p.seek != null && i.playerState === 1)) state(i.playerState); });
-    l.el.replaceChildren(f); };
-  /* o primeiro a tocar vira a cena de abertura; o segundo só carrega depois, para não disputar a conexão */
-  const second = () => { if (!lay[1].yt) wire(lay[1], false); };
-  const first = l => { second(); if (calm || front || next || dead || show) return; if (!near) return rest(l);
-    n = 1; l.want = true; l.since = shownAt = Date.now(); front = l; l.el.className = 'filme on ja'; box.classList.remove('espera'); mask(); };
-  const load = () => { asked = true; pediu = Date.now(); wire(lay[0], !calm); setTimeout(second, calm ? 0 : 6000); setInterval(tick, 250); };
+    /* player grande, reduzido na tela: o YouTube já começa em alta */ if (innerWidth > 700) f.style.setProperty('--k', Math.max(1, 1920 / (l.el.clientWidth * devicePixelRatio || 1920)).toFixed(3)); l.el.replaceChildren(f); };
+  /* a primeira camada chega tocando a cena de abertura; se a seção ainda não está na tela, espera parada. A segunda só carrega depois */
+  const first = l => { if (!lay[1].yt && !quieto) setTimeout(() => lay[1].yt || dead || wire(lay[1], false), 1500); if (show || front || next) return; if (!vis || quieto) return rest(l); n = 1; l.want = true; l.since = Date.now(); next = l; };
+  /* fundo local: só deixa a conexão com o YouTube aberta, sem carregar o player */
+  const avisaYT = () => { const l = document.createElement('link'); l.rel = 'preconnect'; l.href = host; document.head.append(l); setTimeout(() => l.remove(), 9000); };
+  const load = () => { if (asked || dead || !id) return; asked = true; pediu = Date.now(); wire(lay[0], true); setInterval(tick, 250); };
+  ['pointerenter', 'focus', 'touchstart'].forEach(x => play.addEventListener(x, load, { passive: true }));
   box.classList.add('espera'); if (!id) play.hidden = true;
   play.onclick = start;
   pp.onclick = () => { const l = live(); held = !held; l.want = !held; if (held) { l.since = 0; l.yt.pauseVideo(); } else l.yt.playVideo(); paint(); mask(); };
@@ -479,10 +538,8 @@ new IntersectionObserver(e => $('#shareBtn').classList.toggle('top', e.at(-1).is
   ['pointermove', 'pointerdown', 'focusin', 'keydown'].forEach(x => sec.addEventListener(x, wake));
   /* sem mouse: um toque na seção mostra o player por inteiro por uns segundos */
   let lit = 0; sec.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; ui.classList.add('aceso'); clearTimeout(lit); lit = setTimeout(() => ui.classList.remove('aceso'), 3500); });
-  /* carrega assim que a página termina de abrir e começa a passar duas telas antes, para o visitante já chegar com as cenas rolando; longe dali, para */
-  new IntersectionObserver(e => { near = e.at(-1).isIntersecting; if (near && !asked && id) load();
-    if (!near && asked) { stop(); box.classList.add('espera'); front = next = null; lay.forEach(l => { l.el.className = 'filme'; if (l.yt) rest(l); }); } }, { rootMargin: '200% 0px' }).observe(sec);
-  if (id && !calm) { const early = () => setTimeout(() => asked || load(), 300); document.readyState === 'complete' ? early() : addEventListener('load', early); }
+  new IntersectionObserver(e => { near = e.at(-1).isIntersecting; if (near) { roda(); if (local) avisaYT(); if (!quieto) setTimeout(() => near && load(), 2500); } else { clearTimeout(troca); takes.forEach(x => x.m.pause?.()); stop(); } }, { rootMargin: '25% 0px' }).observe(sec);
+  new IntersectionObserver(e => { vis = e.at(-1).isIntersecting; sec.classList.toggle('perto', vis); if (vis) { if (!quieto) load(); else if (!calm) setTimeout(() => vis && load(), 1500); /* fundo local: um só player, pronto e parado, para o play abrir rápido */ roda(); if (asked) tick(); } else { stop(); sai(); } }).observe(sec);
   new IntersectionObserver(e => { if (!e.at(-1).isIntersecting) stop(); }, { threshold: .15 }).observe(sec);
   /* synth ou canal da TV com som: o telão para */
   document.querySelector('#play').addEventListener('click', e => { if (e.isTrusted) stop(); });
@@ -493,3 +550,11 @@ new IntersectionObserver(e => $('#shareBtn').classList.toggle('top', e.at(-1).is
 document.querySelectorAll('[data-show]').forEach(a => a.addEventListener('click', () => {
   const msg = document.querySelector('#ask [name=msg]'); if (!msg.value.trim() || msg.value === msg.dataset.auto) msg.value = msg.dataset.auto = `Tenho interesse no show ${a.dataset.show}.`;
 }));
+
+/* menu: surge com a rolagem, sobre vidro fosco, e some quando a página para. No alto da página fica sempre à vista; com o mouse ou o teclado nele, espera */
+{ const nav = document.querySelector('.nav'); let fim = 0;
+  const usa = () => nav.matches(':hover') && matchMedia('(hover:hover)').matches || nav.matches(':has(:focus-visible)');
+  const some = () => { if (scrollY > 40 && !usa()) nav.classList.add('some'); }, espera = ms => { clearTimeout(fim); fim = setTimeout(some, ms); };
+  const surge = () => { nav.classList.toggle('vidro', scrollY > 40); nav.classList.remove('some'); espera(1300); };
+  addEventListener('scroll', surge, { passive: true }); nav.addEventListener('focusin', surge); nav.addEventListener('focusout', () => espera(900)); nav.addEventListener('pointerleave', () => espera(900)); nav.addEventListener('scroll', () => espera(1800), true);
+  if (scrollY > 40) surge(); }
