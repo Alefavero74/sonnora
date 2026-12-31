@@ -44,7 +44,7 @@
   const anda = () => { rafP = 0; const f = alvoP - vistoP; vistoP = f < .15 ? alvoP : vistoP + Math.max(.12, f * (alvoP >= 100 ? .14 : .07)); pinta(); if (vistoP < alvoP) rafP = requestAnimationFrame(anda); else if (vistoP >= 100) { conta.classList.add('pronto'); base.classList.add('viva'); setTimeout(() => conta.classList.add('sai'), 3600); setTimeout(() => conta.hidden = true, 4300); } };
   const avanca = p => { alvoP = Math.max(alvoP, p * 100); if (!rafP) rafP = requestAnimationFrame(anda); };
   const liga3 = async () => { const k = lay; if (falhou || modo3 === k) return; modo3 = k; const id = ++pedido; if (V3) { V3.aoFim = null; V3.fim(); V3 = null; } base.classList.remove('viva'); alvoP = vistoP = 0; pinta(); conta.classList.remove('pronto', 'sai'); conta.hidden = false;
-    try { if (!window.SalaViva) await new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'sala-viva.js?v=22'; e.onload = ok; e.onerror = no; document.head.append(e); });
+    try { if (!window.SalaViva) await new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'sala-viva.js?v=23'; e.onload = ok; e.onerror = no; document.head.append(e); });
       const n = await SalaViva(base, tv, k, { calm, progresso: p => id === pedido && avanca(p), mover: (f, meio) => { for (const o in areas) { const z = meio[o]; if (!z) continue; const d = desl[o] = f(z); areas[o].b.style.translate = `${d[0].toFixed(1)}px ${d[1].toFixed(1)}px`; } } });
       if (id !== pedido) return n.fim(); V3 = n; V3.aoFim = () => { V3 = null; falhou = true; }; V3.faz.luzes(luzes.l, luzes.n); if (timbre) V3.faz.tela(timbre); V3.faz.tv(!crt.classList.contains('off')); if (est >= 0) V3.faz.radio(true); }
     catch (e) { if (id === pedido) { falhou = true; conta.hidden = true; base.classList.remove('viva'); } } };
@@ -239,8 +239,8 @@
     const s = sec.getBoundingClientRect(), r = camada.getBoundingClientRect(); for (const a of Object.values(areas)) { const e = Math.max(s.left, r.left + a.cx[0] / 100 * r.width), d = Math.min(s.right, r.left + a.cx[2] / 100 * r.width); a.b.hidden = d - e < Math.min(34, (a.cx[2] - a.cx[0]) / 100 * r.width * .6); } };
   new ResizeObserver(() => { monta(); if (modo3 && modo3 !== lay) liga3(); }).observe(sec); monta();
   SalaDicas(sec, camada);
-  /* começa quando a página terminou de abrir e está ociosa, ou já, se a pessoa se aproxima da sala */
-  if (!navigator.connection?.saveData && window.WebGL2RenderingContext) { const cedo = () => setTimeout(() => (window.requestIdleCallback || setTimeout)(liga3, { timeout: 4000 }), 1500); document.readyState === 'complete' ? cedo() : addEventListener('load', cedo); new IntersectionObserver((e, o) => { if (e.at(-1).isIntersecting) { o.disconnect(); liga3(); } }, { rootMargin: '1200px' }).observe(sec); }
+  /* começa quando a pessoa rola a página, ou depois de 7 s parada nela, ou já, se a pessoa se aproxima da sala */
+  if (!navigator.connection?.saveData && window.WebGL2RenderingContext) { const cedo = () => { let foi = 0, vai = () => { if (foi++) return; removeEventListener('scroll', vai); (window.requestIdleCallback || setTimeout)(liga3, { timeout: 1500 }); }; addEventListener('scroll', vai, { passive: true }); if (scrollY > 40) vai(); setTimeout(vai, 7000); }; document.readyState === 'complete' ? cedo() : addEventListener('load', cedo); new IntersectionObserver((e, o) => { if (e.at(-1).isIntersecting) { o.disconnect(); liga3(); } }, { rootMargin: '400px' }).observe(sec); }
   new IntersectionObserver(e => { if (!e.at(-1).isIntersecting) { cala(); freia(); jogo?.fim(); } }, { threshold: .05 }).observe(sec);
   document.addEventListener('play', e => { if (!e.target.muted) { cala(); freia(); } }, true); $('#play').addEventListener('click', e => { if (e.isTrusted) { cala(); freia(); } }); addEventListener('disco:play', () => { cala(); freia(); });
 }

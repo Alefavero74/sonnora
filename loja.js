@@ -3,7 +3,7 @@
 //   estampa: a arte sem fundo, no lugar do nome (sai de estampas.py); sem ela, aparece o nome
 //   frente / costas: imagem com fundo transparente. Com costas, o clique vira a camiseta
 // As imagens saem de sonnora-guardado/camisetas/vestir.py
-// No site publicado, a loja só aparece com o número real do WhatsApp em config.js: sem ele, os pedidos não chegariam à banda
+// A loja aparece sempre. Sem o número real do WhatsApp em config.js, o botão do pedido avisa em vez de abrir a conversa com um número errado
 window.SONNORA_LOJA = [
   { nome: 'VHS vs. Betamax', detalhe: 'Preta', preco: 89.9, tamanhos: ['P', 'M', 'G', 'GG'], frente: 'assets/loja/vhs-betamax.webp?v=12', modelo: 'assets/loja/modelo-vhs-betamax.webp?v=4', estampa: 'assets/loja/estampa-vhs-betamax.webp?v=3', costas: '' },
   { nome: 'Nascido nos 70', detalhe: 'Preta', preco: 89.9, tamanhos: ['P', 'M', 'G', 'GG'], frente: 'assets/loja/criado-nos-80.webp?v=12', modelo: 'assets/loja/modelo-criado-nos-80.webp?v=4', estampa: 'assets/loja/estampa-criado-nos-80.webp?v=3', costas: '' },
@@ -18,7 +18,7 @@ window.SONNORA_LOJA = [
   { nome: 'Singularidade Groovitacional', detalhe: 'Preta', preco: 89.9, tamanhos: ['P', 'M', 'G', 'GG'], frente: 'assets/loja/singularidade.webp?v=12', modelo: 'assets/loja/modelo-singularidade.webp?v=4', estampa: 'assets/loja/estampa-singularidade.webp?v=3', costas: '' }
 ];
 
-{ const sec = document.querySelector('#loja'), dev = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), num = String(window.SONNORA?.whatsapp || '').replace(/\D/g, ''), lista = window.SONNORA_LOJA.filter(p => p.frente && p.preco && (dev || num.length > 11));
+{ const sec = document.querySelector('#loja'), dev = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), digitos = String(window.SONNORA?.whatsapp || '').replace(/\D/g, ''), num = digitos.length > 11 ? digitos : '', lista = window.SONNORA_LOJA.filter(p => p.frente && p.preco);
   const arara = sec.querySelector('.loja-arara'), ped = sec.querySelector('.loja-pedido'), jan = sec.querySelector('.loja-janela'), $j = c => jan.querySelector('.loja-' + c), calma = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const mk = (t, p = {}, ...c) => { const e = Object.assign(document.createElement(t), p); e.append(...c); return e; }, reais = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   sec.hidden = !lista.length;
@@ -31,7 +31,7 @@ window.SONNORA_LOJA = [
       return mk('li', {}, mk('b', { textContent: p.nome }), mk('span', { textContent: `Tamanho ${t}` }), mk('span', { className: 'loja-qtd' }, b('−', -1, 'Tirar uma'), mk('em', { textContent: n }), b('+', 1, 'Mais uma'))); }));
     if (foco) corpo.querySelector(`[data-k="${CSS.escape(foco)}"]`)?.focus({ preventScroll: true });
     const v = [...itens.values()], q = v.reduce((s, x) => s + x.n, 0); total.textContent = `${q} ${q === 1 ? 'camiseta' : 'camisetas'}, ${reais(v.reduce((s, x) => s + x.n * x.p.preco, 0))}, frete grátis`; };
-  ped.querySelector('.btn').onclick = () => { if (!num) return aviso.textContent = 'O WhatsApp ainda não está disponível.';
+  ped.querySelector('.btn').onclick = () => { if (!num) return aviso.textContent = 'Os pedidos pelo WhatsApp abrem em breve.';
     const txt = ['Olá, Sonnora! Quero comprar:', ...[...itens.values()].map(({ p, t, n }) => `${n} x camiseta ${p.nome}, tamanho ${t}`), `Total: ${total.textContent}`, 'Pagamento via PIX.'].join('\n'); open(`https://wa.me/${num}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener'); aviso.textContent = 'Seu pedido está pronto no WhatsApp. Agora é só tocar em enviar por lá.'; };
 
   /* janela: a camiseta grande, com preço, e tamanho */

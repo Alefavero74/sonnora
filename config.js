@@ -11,3 +11,5 @@ window.SONNORA = {
   musicaBpm: 118,          // andamento real da música acima
   musicaInicio: 0          // segundo em que cai o primeiro tempo
 };
+/* vídeos do próprio site: quem aceita AV1 recebe o arquivo .av1.mp4, com a mesma imagem e bem mais leve; os outros, o .mp4 comum */
+window.videoLeve = src => /^assets\/(tv|plutao)\//.test(src || '') && !videoLeve.nao && document.createElement('video').canPlayType('video/mp4; codecs="av01.0.04M.08, mp4a.40.2"') === 'probably' ? src.replace(/\.mp4$/, '.av1.mp4') : src;

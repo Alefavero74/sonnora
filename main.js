@@ -333,10 +333,10 @@ new IntersectionObserver(e => $('#shareBtn').classList.toggle('top', e.at(-1).is
     const oficial = () => { v?.remove(); v = null; avisa(false); bt.remove(); box.classList.remove('ok', 'tv-puxa'); frame(posts[i], box, i + 1); grow(box); };
     let quer = false, vezes = 0, relogio = 0;
     /* mouse na tela da TV: busca só o começo do arquivo. No clique, o resto */
-    const prepara = tudo => { if (v || !data[i].video) return; v = el('video', { src: data[i].video, loop: true, playsInline: true, preload: tudo ? 'auto' : 'metadata' }); v.setAttribute('aria-label', `Vídeo ${i + 1} da Banda Sonnora`); const eu = v;
+    const prepara = tudo => { if (v || !data[i].video) return; v = el('video', { src: videoLeve(data[i].video), loop: true, playsInline: true, preload: tudo ? 'auto' : 'metadata' }); v.setAttribute('aria-label', `Vídeo ${i + 1} da Banda Sonnora`); const eu = v;
       v.onplaying = () => { if (shot !== box) return; clearInterval(relogio); box.classList.remove('tv-puxa'); box.classList.add('tv-roda', 'tv-vivo'); bt.ariaLabel = 'Pausar o vídeo'; avisa(true); };
       v.onwaiting = () => shot === box && quer && box.classList.add('tv-puxa'); v.onpause = () => { if (shot !== box || !v.currentTime) return; box.classList.remove('tv-roda', 'tv-puxa'); bt.ariaLabel = 'Continuar o vídeo'; avisa(false); };
-      v.onerror = () => shot === box && v === eu && (quer ? oficial() : (v.remove(), v = null)); bt.before(v); };
+      v.onerror = () => { if (/\.av1\.mp4/.test(eu.src) && v === eu) { videoLeve.nao = true; eu.src = data[i].video; if (quer) sound(eu); return; } shot === box && v === eu && (quer ? oficial() : (v.remove(), v = null)); }; bt.before(v); };
     bt.onpointerenter = e => e.pointerType === 'mouse' && prepara(false);
     bt.onclick = () => { if (quer && v) return v.paused ? sound(v) : v.currentTime ? v.pause() : 0; if (!data[i].video) return oficial(); quer = true; prepara(true); v.preload = 'auto'; box.classList.add('tv-puxa'); avisa(true); sound(v);
       /* conexão presa: em 4 s sem resposta, tenta por outra */

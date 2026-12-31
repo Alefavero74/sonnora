@@ -58,9 +58,10 @@ volante(x) { const solta = x == null && volante != null; volante = x == null ? n
     luzes(l, n) { est.alvoLuz[1] = est.luz[1] = l ? 1 : 0; est.alvoLuz[2] = est.luz[2] = n ? 1 : 0; S.suja(); } };
 
   /* ---------- tamanho: desenha só o pedaço da cena que aparece na seção ---------- */
+  let fina = 1; try { fina = Math.min(1, (+sessionStorage.salaFina || 1)); } catch { }
   let w = 0, h = 0, larguraSala = 1, alturaSala = 1;
   const mede = () => { const b = base.getBoundingClientRect(), s = sec.getBoundingClientRect(); if (!b.width) return; const l = Math.max(b.left, s.left), r = Math.min(b.right, s.right), t = Math.max(b.top, s.top), f = Math.min(b.bottom, s.bottom), X = x => WIN[0] + (x - b.left) / b.width * (WIN[1] - WIN[0]), Y = y => WIN[2] - (y - b.top) / b.height * (WIN[2] - WIN[3]); w = r - l; h = f - t; larguraSala = b.width; alturaSala = b.height; if (w < 2 || h < 2) return;
-    const dens = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2.6e6 / (w * h))); cv.style.cssText = `left:${(l - b.left) / b.width * 100}%;top:${(t - b.top) / b.height * 100}%;width:${w / b.width * 100}%;height:${h / b.height * 100}%`; S.tamanho(w, h, dens, [X(l), X(r), Y(t), Y(f)]); parado = 0; };
+    const dens = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2.6e6 / (w * h))) * fina; cv.style.cssText = `left:${(l - b.left) / b.width * 100}%;top:${(t - b.top) / b.height * 100}%;width:${w / b.width * 100}%;height:${h / b.height * 100}%`; S.tamanho(w, h, dens, [X(l), X(r), Y(t), Y(f)]); parado = 0; };
   /* ---------- quadro a quadro, com resolução que se adapta à máquina ---------- */
   let raf = 0, visto = false, parado = 0, ult = 0, soma = 0, qtd = 0, ruim = 0, quieto = 0, par = 0, morto = false, assiste = false, tq = 0; S.escala = modo === 'm' ? .6 : .62;
   /* começa na resolução que esta máquina já provou aguentar */
@@ -70,7 +71,7 @@ volante(x) { const solta = x == null && volante != null; volante = x == null ? n
     if (assiste && quieto > 1 && !tocando && !acel && Object.keys(vivos).length === 0) { ult = tq = 0; return; } raf = requestAnimationFrame(passo); let dt = ult ? (t - ult) / 1000 : .016;
     /* sem ninguém mexendo, metade dos quadros basta; depois de uns segundos, um terço */
     quieto += tq ? Math.min(.1, (t - tq) / 1000) : 0; tq = t; if (!calm && quieto > 2.5 && !tocando && !acel && Object.keys(vivos).length === 0 && dt < (quieto > 7 ? .042 : .024)) return; ult = t;
-    soma += dt; if (++qtd === 45) { const m = soma / qtd; soma = qtd = 0; if (quieto < 2.5 || m > (quieto > 7 ? .066 : .040)) { if (m > .027 && S.escala > .5) S.escala = Math.max(.5, S.escala * .87); else if (m < .0175 && S.escala < .8 && !ruim) S.escala = Math.min(.8, S.escala * 1.08); try { localStorage.salaEscala = S.escala; } catch { } if (m > .085 && S.escala <= .5 && ++ruim > 4) return api.fim(); } }
+    soma += dt; if (++qtd === 45) { const m = soma / qtd; soma = qtd = 0; if (quieto < 2.5 || m > (quieto > 7 ? .066 : .040)) { if (m > .027 && S.escala > .5) S.escala = Math.max(.5, S.escala * .87); else if (m < .0175 && S.escala < .8 && !ruim) S.escala = Math.min(.8, S.escala * 1.08); try { localStorage.salaEscala = S.escala; } catch { } /* no mínimo e ainda lenta: a sala inteira é desenhada menor antes de desistir do 3D */ if (m > .030 && S.escala <= .5 && fina > .6) { fina = Math.max(.6, fina * .84); try { sessionStorage.salaFina = fina; } catch { } mede(); } else if (m > .085 && S.escala <= .5 && ++ruim > 4) return api.fim(); } }
     parado++; S.quadro(calm ? .0001 : Math.min(dt, .05)); const mv = Math.hypot(est.olho[0] - par, est.olho[1]); if (mv > .0004 || par) { par = est.olho[0]; mover(p => { const d = S.desvio(p); return [d[0] / 100 * larguraSala, d[1] / 100 * alturaSala]; }, meio); } };
   const anda = () => { if (!raf) raf = requestAnimationFrame(passo); }, acorda = () => { quieto = 0; parado = 0; anda(); };
   const AX = modo === 'd' ? .26 : .12, AY = modo === 'd' ? .10 : .05; let rol = 0, px = 0, py = 0; const mira = () => { est.quer[0] = Math.max(-1, Math.min(1, px)) * AX; est.quer[1] = Math.max(-1, Math.min(1, py * .6 + rol)) * AY; acorda(); };
@@ -80,4 +81,4 @@ volante(x) { const solta = x == null && volante != null; volante = x == null ? n
   const api = { S, faz: new Proxy(faz, { get: (o, k) => (...a) => { acorda(); return o[k]?.(...a); } }), canvas: cv, mede, fim() { if (morto) return; morto = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); removeEventListener('pointermove', aoMover); removeEventListener('scroll', aoRolar); document.removeEventListener('visibilitychange', anda); base.classList.remove('viva'); cv.remove(); S.gl.getExtension('WEBGL_lose_context')?.loseContext(); api.aoFim?.(); } };
   base.append(cv); mede(); S.quadro(.016); progresso(1); return api;
 };
-SalaViva.v = 22;
+SalaViva.v = 23;
