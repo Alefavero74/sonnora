@@ -188,3 +188,7 @@
 .cel .vol-i{display:none}.cel #synth.aberta #layers .pad{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .cel #synth.aberta #layers .pad:before{content:"";position:absolute;inset:auto 0 0;height:calc(var(--v,.8)*100%);background:color-mix(in srgb,var(--cor) 17%,transparent);border-top:2px solid color-mix(in srgb,var(--cor) 75%,transparent);pointer-events:none}.cel #synth.aberta #layers .pad:not(.lit):before{opacity:.35}
 .cel #synth.aberta #layers .pad.mexe:before{background:color-mix(in srgb,var(--cor) 34%,transparent);border-top-color:#fff}
+/* retratos: cada foto responde ao toque */
+.cel .retratos img{cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+/* Fala Régis Tadeu!: texto em cima, vídeo no centro */
+.cel .regis{padding-bottom:44px;row-gap:28px}.cel .regis .reel{width:min(66vw,300px)}

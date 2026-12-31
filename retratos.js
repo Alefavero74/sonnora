@@ -58,7 +58,9 @@
       s.im.addEventListener('pointerenter', e => { if (e.pointerType === 'touch') return; if (s.q < .05) { s.c = at(s, e); s.g = at(s, e); } s.m = at(s, e); s.on = true; wake(); });
       s.im.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') s.m = at(s, e); });
       s.im.addEventListener('pointerleave', e => { if (e.pointerType === 'touch') return; s.c = at(s, e); s.on = false; wake(); });
-      s.im.addEventListener('click', e => { if (e.pointerType !== 'touch') return; const on = !s.on; S.forEach(x => x.on = false); s.on = on; s.c = at(s, e); s.m = [.5, .5]; wake(); });
+      /* toque: o Safari do iPhone não diz no clique se veio do dedo, então isso é guardado quando o dedo encosta */
+      let dedo = false; s.im.addEventListener('pointerdown', e => dedo = e.pointerType !== 'mouse');
+      s.im.addEventListener('click', e => { if (!dedo) return; const on = !s.on; S.forEach(x => x.on = false); s.on = on; s.c = at(s, e); s.m = [.5, .5]; wake(); });
     }
     new ResizeObserver(size).observe(sec); size();
   } }

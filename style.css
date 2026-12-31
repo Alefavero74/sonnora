@@ -1072,3 +1072,15 @@ footer .pe-fim{margin:calc(24*var(--un)) 0 0;font-size:max(12px,15*var(--un));co
 .lower .mix{position:relative}.lower .mix legend{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* dicas do Playground: sombra de borda esfumada atrás de cada texto, para a faixa clara da estrada não atrapalhar a leitura */
 @media(min-width:1240px){.ensina p{isolation:isolate}.ensina p:before{content:"";position:absolute;z-index:-1;inset:calc(-6*var(--un)) calc(-10*var(--un));border-radius:calc(30*var(--un));background:#0b0406;opacity:.66;filter:blur(calc(16*var(--un)))}}
+/* Fala Régis Tadeu!: vídeo na vertical à esquerda, texto à direita */
+.regis{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);background:radial-gradient(55% 60% at 26% 50%,#4a0c1a,transparent 80%),#050304}
+.regis .reel{width:min(100%,calc(400*var(--un)));justify-self:center;order:-1;cursor:default}.regis button.reel-v{padding:0;border:0;color:#fff;cursor:pointer}.regis button.reel-v:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.regis .rg-viva .reel-v img{opacity:0}.regis .s-linha{margin:calc(8*var(--un)) calc(8*var(--un)) calc(4*var(--un))}
+.rg-play{position:absolute;z-index:2;left:50%;top:66%;display:grid;place-items:center;width:max(64px,calc(84*var(--un)));aspect-ratio:1;border-radius:50%;translate:-50% -50%;background:#14060b9e;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px #ffffff5c;transition:opacity .3s,background .25s}.rg-play svg{width:46%;fill:#fff}
+.regis .reel-v:hover .rg-play{background:var(--hot)}.regis .rg-roda .rg-play{opacity:0}.regis .rg-puxa .rg-play{opacity:1;background:#14060b9e}.regis .rg-puxa .rg-play svg{display:none}.regis .rg-puxa .rg-play:after{content:"";width:46%;aspect-ratio:1;border-radius:50%;border:3px solid #ffffff40;border-top-color:#fff;animation:rgira .8s linear infinite}@keyframes rgira{to{rotate:1turn}}
+@media(max-width:1000px){.regis{grid-template-columns:minmax(0,1fr)}.regis .reel{order:0;width:min(100%,360px)}}
+/* clipes prontos antes do clique: a janela fechada continua montada, só que invisível */
+:root:not(.cel) #clipe:not([open]){display:grid;place-items:center;position:fixed;inset:0;visibility:hidden;pointer-events:none}.cv iframe:not(.vez){visibility:hidden}
+/* Régis Tadeu no computador: vídeo e texto juntos, centralizados na página, texto um pouco abaixo do meio */
+@media(min-width:1001px){.regis{grid-template-columns:calc(400*var(--un)) minmax(0,calc(620*var(--un)));justify-content:center;gap:calc(72*var(--un));background:radial-gradient(55% 60% at 36% 50%,#4a0c1a,transparent 80%),#050304}.regis .reel{width:100%}.regis .faixas{translate:0 calc(64*var(--un))}}
+@media(min-width:1001px){#spotify{padding-bottom:calc(90*var(--un))}#regis{padding-block:calc(40*var(--un)) calc(60*var(--un))}#plutao{padding-top:calc(70*var(--un))}}
