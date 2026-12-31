@@ -77,7 +77,22 @@ $('#fim').onclick = () => { S.finaliza(); mostraVirada(tocando); }; S.onfim = ()
 /* o pad escolhe o instrumento e troca o painel ao lado; a chave embaixo liga e desliga o som dele */
 let inst = 'drums'; const sounding = k => S.on[k] && (!S.hasFile || !!S.touched[k]);
 const drawLayers = () => S.LAYERS.forEach(([k, n], i) => { const [pad, sw] = $$('button', $('#layers').children[i]), on = sounding(k); press(pad, k === inst); pad.classList.toggle('lit', on); press(sw, on); sw.textContent = on ? 'On' : 'Off'; });
-const pickInst = k => { inst = k; const d = k === 'drums'; $('.beat').dataset.i = k; $('#deckName').textContent = d ? 'Beat' : S.LAYERS.find(l => l[0] === k)[1]; $('#grid').inert = !d; $('#voices').inert = d; $('#grid').classList.toggle('away', !d); $('#voices').classList.toggle('away', d); if (!d) drawVoices(); drawLayers(); };
+/* volume de cada instrumento: a barra ao lado da grade mexe no escolhido; segurar e arrastar um pad para cima ou para baixo mexe no daquele pad */
+const barra = el('div', { className: 'vol-i', tabIndex: 0 }, el('i')); barra.setAttribute('role', 'slider'); barra.setAttribute('aria-orientation', 'vertical'); barra.setAttribute('aria-valuemin', 0); barra.setAttribute('aria-valuemax', 100); $('.beat').append(barra);
+const drawVol = () => { S.LAYERS.forEach(([k], i) => $('#layers').children[i].style.setProperty('--v', S.nivel[k])); const p = Math.round(S.nivel[inst] * 100); barra.style.setProperty('--v', S.nivel[inst]); barra.setAttribute('aria-valuenow', p); barra.setAttribute('aria-valuetext', p + '%'); barra.setAttribute('aria-label', `${S.LAYERS.find(l => l[0] === inst)[1]} volume`); };
+const mudaVol = (k, v) => { S.volume(k, v); if (v > 0 && !sounding(k)) { S.layer(k); drawLayers(); } drawVol(); };
+{ const vai = e => { const r = barra.firstChild.getBoundingClientRect(); mudaVol(inst, Math.max(0, Math.min(1, (r.bottom - e.clientY) / r.height))); };
+  barra.onpointerdown = e => { if (e.button) return; e.preventDefault(); barra.classList.add('mouse'); barra.focus({ preventScroll: true }); barra.setPointerCapture(e.pointerId); barra.classList.add('mexe'); vai(e); }; barra.onpointermove = e => { if (barra.classList.contains('mexe')) vai(e); };
+  barra.onpointerup = barra.onpointercancel = barra.onlostpointercapture = () => barra.classList.remove('mexe'); barra.ondblclick = () => mudaVol(inst, .8);
+  barra.onblur = () => barra.classList.remove('mouse'); barra.onkeydown = e => { barra.classList.remove('mouse'); const d = { ArrowUp: .05, ArrowRight: .05, ArrowDown: -.05, ArrowLeft: -.05, PageUp: .2, PageDown: -.2, Home: -1, End: 1 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); mudaVol(inst, Math.max(0, Math.min(1, S.nivel[inst] + d))); }; }
+const arrasta = (pad, k) => { let a = null;
+  pad.addEventListener('pointerdown', e => { if (e.button || e.pointerType !== 'mouse' && !$('#synth').classList.contains('aberta')) return; a = { id: e.pointerId, y: e.clientY, v: S.nivel[k], h: pad.clientHeight * .85, foi: false }; });
+  pad.addEventListener('pointermove', e => { if (!a || e.pointerId !== a.id) return; const d = a.y - e.clientY; if (!a.foi) { if (Math.abs(d) < 7) return; a.foi = true; a.y = e.clientY; pad.setPointerCapture(e.pointerId); pad.classList.add('mexe'); return; }
+    mudaVol(k, Math.max(0, Math.min(1, a.v + d / a.h))); });
+  const solta = e => { if (!a || e.pointerId !== a.id) return; if (a.foi) { pad.classList.remove('mexe'); pad.dataset.foi = 1; setTimeout(() => delete pad.dataset.foi, 60); } a = null; }; pad.addEventListener('pointerup', solta); pad.addEventListener('pointercancel', solta);
+  /* o fim do arraste não conta como toque no pad */
+  pad.addEventListener('click', e => { if (pad.dataset.foi) { e.stopImmediatePropagation(); e.preventDefault(); } }, true); };
+const pickInst = k => { inst = k; const d = k === 'drums'; $('.beat').dataset.i = k; $('#deckName').textContent = d ? 'Beat' : S.LAYERS.find(l => l[0] === k)[1]; $('#grid').inert = !d; $('#voices').inert = d; $('#grid').classList.toggle('away', !d); $('#voices').classList.toggle('away', d); if (!d) drawVoices(); drawLayers(); drawVol(); };
 const ICO = { drums: 'M4 9.500c0-2 3.600-3.500 8-3.500s8 1.500 8 3.500-3.600 3.500-8 3.500-8-1.500-8-3.500zM4 9.500V17c0 2 3.600 3.500 8 3.500s8-1.500 8-3.500V9.500M8 12.700v7.200M16 12.700v7.200M12 9 5 2M12 9l7-7', bass: 'M6 9.500a2 2 0 1 0 2-2.300C6.500 7 5.500 8.200 6 9.500zM6 9C5.500 5.500 8 3.500 11 3.500c3.500 0 5.500 2.500 5.500 5.700C16.500 14.500 12 18.500 6 21M20 7v.1M20 12v.1', chords: 'M3 5h18v14H3zM9 5v14M15 5v14M7.500 5v8h3V5M13.500 5v8h3V5', arp: 'M3 19h4.500v-5H12V9h4.500V4H21', lead: 'M2.500 15 8 6v12l6.500-12v12L21 7.500' };
 let feito = () => { };
 S.LAYERS.forEach(([k, n]) => $('#layers').append(el('div', { className: 'lay i-' + k }, el('button', { type: 'button', className: 'pad', innerHTML: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[k]}"/></svg><span>${n}</span><i></i>`, onclick() { if (!sounding(k)) S.layer(k); pickInst(k); feito('banda'); } }), el('button', { type: 'button', className: 'sw', ariaLabel: `${n} sound`, onclick() { S.layer(k); drawLayers(); feito('banda'); } }))));
@@ -110,18 +125,21 @@ const drawGrid = () => { for (const k in cells) cells[k].forEach((b, i) => press
 window.Playground = { get inst() { return inst; }, escolhe: pickInst }; /* usado pela versão celular */
 
 /* o medidor de cada instrumento pula quando ele toca */
+S.LAYERS.forEach(([k], i) => arrasta($('.pad', $('#layers').children[i]), k));
 const medidor = $$('#layers .pad i'), pulsa = st => { if (!calm && rackSeen) S.LAYERS.forEach(([k], i) => { if (sounding(k) && (k === 'drums' ? Object.values(S.beat).some(r => r[st]) : S.notes(k, Math.max(0, lineOf(k)), own()).some(n => Math.floor(n[0]) === st))) medidor[i].animate([{ clipPath: `inset(${k === 'drums' && !S.beat[Object.keys(S.beat)[0]][st] ? 40 : 0}% 0 0)` }, { clipPath: 'inset(86% 0 0)' }], { duration: 420, easing: 'cubic-bezier(.2,.6,.4,1)' }); }); };
 let rackSeen = false; new IntersectionObserver(e => rackSeen = e[0].isIntersecting).observe($('.rack'));
 
 /* ---------- a música no link: semente ~ botões mexidos ~ batida ~ camadas mudas ---------- */
-const saveSong = () => [song.seed.toString(36), Object.keys(S.D).filter(k => k !== 'vol' && Math.abs(S.P[k] - song.p[k]) > .001).map(k => `${k}.${Math.round(S.P[k] * 1000)}`).concat(S.P.ftype === 'lowpass' ? [] : `ftype.${S.P.ftype}`).join('_'), bits() === song.beat ? '' : bits(), S.LAYERS.map(l => l[0]).filter(k => !S.on[k]).join('_'), Object.values(S.sel).flat().join('')].join('~').replace(/~0{8}$/, '');
+const volumes = () => { const v = S.LAYERS.map(([k]) => Math.round(S.nivel[k] * 100)); return v.every(n => n === 80) ? '' : '~' + v.join('_'); };
+const saveSong = () => [song.seed.toString(36), Object.keys(S.D).filter(k => k !== 'vol' && Math.abs(S.P[k] - song.p[k]) > .001).map(k => `${k}.${Math.round(S.P[k] * 1000)}`).concat(S.P.ftype === 'lowpass' ? [] : `ftype.${S.P.ftype}`).join('_'), bits() === song.beat ? '' : bits(), S.LAYERS.map(l => l[0]).filter(k => !S.on[k]).join('_'), Object.values(S.sel).flat().join('')].join('~').replace(/~0{8}$/, '~').replace(/~$/, volumes() ? '~00000000' : '') + volumes();
 const loadSong = t => {
-  const [sd, kn, bt, off, vc] = t.split('~'), seed = parseInt(sd, 36); if (!(seed >= 0 && seed < 4e9)) return; compose(seed);
+  const [sd, kn, bt, off, vc, vl] = t.split('~'), seed = parseInt(sd, 36); if (!(seed >= 0 && seed < 4e9)) return; compose(seed);
   for (const e of (kn || '').split('_')) { const [k, v] = e.split('.'); if (k === 'ftype') { if (FT.some(f => f[0] === v)) S.set(k, v); continue; } if (!Object.hasOwn(S.D, k) || k === 'vol' || !/^-?\d+$/.test(v)) continue; const [, min, max, , st] = S.D[k]; let n = Math.max(min, Math.min(max, v / 1000)); if (st) n = Math.round(n / st) * st; S.set(k, n); K[k]?.(); }
   if (/^[0-9a-f]{16}$/.test(bt || '')) { Object.keys(S.beat).forEach((k, r) => { const n = parseInt(bt.substr(r * 4, 4), 16); for (let i = 0; i < 16; i++) S.beat[k][i] = !!(n >> (15 - i) & 1); }); S.edited = true; }
   for (const k of (off || '').split('_')) if (Object.hasOwn(S.on, k) && S.on[k]) S.layer(k);
   if (/^[0-5]{8}$/.test(vc || '')) Object.keys(S.sel).forEach((k, i) => S.sel[k] = [+vc[i * 2], +vc[i * 2 + 1]]);
-  drawSeg(); drawGrid(); drawLayers(); showName();
+  { const v = /^\d{1,3}(_\d{1,3}){4}$/.test(vl || '') ? vl.split('_') : []; S.LAYERS.forEach(([k], i) => S.volume(k, (v[i] ?? 80) / 100)); }
+  drawSeg(); drawGrid(); drawLayers(); drawVol(); showName();
 };
 { const t = new URLSearchParams(location.search).get('m'); if (t) { loadSong(t); const go = () => $('#synth').scrollIntoView({ behavior: 'instant' }); go(); addEventListener('load', () => setTimeout(go, 60), { once: true }); } }
 
@@ -440,7 +458,7 @@ new IntersectionObserver(e => $('#shareBtn').classList.toggle('top', e.at(-1).is
   /* mural: uma miniatura leve por vídeo (NN-mini), pedida assim que a página termina de abrir, para já estar pronta quando a pessoa chega. A capa grande só entra no canal escolhido */
   const enche = () => posts.forEach((c, i) => { const box = cells[i], g = el('img', { alt: '', decoding: 'async' }), local = /^assets\/.*\.webp$/.test(data[i].capa || ''); g.onload = () => box.classList.add('ok'); g.onerror = () => { if (local && /-mini/.test(g.src)) return g.src = data[i].capa; g.remove(); box.classList.add('ok'); };
     if (!data[i].capa) return box.classList.add('ok'); g.fetchPriority = 'high'; g.src = local ? data[i].capa.replace('.webp', '-mini.avif') : data[i].capa; box.prepend(g); });
-  let cheio = false; const mostra = () => { if (cheio) return; cheio = true; enche(); }; document.readyState === 'complete' ? mostra() : addEventListener('load', mostra, { once: true });
+  let cheio = false; const mostra = () => { if (cheio || document.documentElement.classList.contains('cel')) return; /* no celular a TV não aparece */ cheio = true; enche(); }; document.readyState === 'complete' ? mostra() : addEventListener('load', mostra, { once: true });
   new IntersectionObserver((e, o) => { if (!e.some(x => x.isIntersecting)) return; o.disconnect(); crt.classList.add('on'); mostra(); }, { rootMargin: '500px' }).observe($('#instagram'));
 })();
 /* contato: canais do config.js e formulário que abre o WhatsApp com o pedido pronto */

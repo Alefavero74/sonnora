@@ -16,6 +16,8 @@ const D = {
 };
 function hz(v) { return 60 * Math.pow(300, v); }
 const P = {}; for (const k in D) P[k] = D[k][3]; P.ftype = 'lowpass';
+/* volume de cada instrumento, de 0 a 1. Em .8, o de fábrica, o som fica como foi mixado; em 1, um pouco mais alto */
+const nivel = { drums: .8, bass: .8, chords: .8, arp: .8, lead: .8 }, ganho = k => Math.pow(nivel[k] / .8, 1.7);
 const LAYERS = [['drums', 'Drums'], ['bass', 'Bass'], ['chords', 'Chords'], ['arp', 'Arp'], ['lead', 'Lead']];
 const on = { drums: true, bass: true, chords: true, arp: true, lead: true };
 const s = t => [...t].map(c => c === 'x');
@@ -74,7 +76,7 @@ async function init() {
   A = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
   const g = (v = 1) => { const n = A.createGain(); n.gain.value = v; return n; };
   noise = A.createBuffer(1, A.sampleRate, A.sampleRate); const nd = noise.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-  N.bus = g(.95); for (const [k] of LAYERS) { L[k] = g(on[k] ? 1 : 0); L[k].connect(N.bus); }
+  N.bus = g(.95); for (const [k] of LAYERS) { L[k] = g(on[k] ? ganho(k) : 0); L[k].connect(N.bus); }
   // coro: serras passando por três ressonâncias de vogal
   N.choir = g(1); for (const [f, q, v] of [[520, 5, 1.5], [1050, 7, 1], [2600, 8, .5]]) { const b = A.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; N.choir.connect(b).connect(g(v)).connect(L.chords); }
   N.file = g(1); N.file.connect(N.bus);
@@ -228,7 +230,7 @@ function sched() {
     while (arpPos < step + .999) { if (arpPos >= step - .001) arpNote(nextT + (arpPos - step) * d + (r >= 1 ? sw : 0), ch); arpPos += r; }    nextT += d; step++;
   }
 }
-function layerGains() { if (!A) return; for (const [k] of LAYERS) set(L[k].gain, on[k] && (!fileBuf || S.touched[k]) ? 1 : 0); }
+function layerGains() { if (!A) return; for (const [k] of LAYERS) set(L[k].gain, on[k] && (!fileBuf || S.touched[k]) ? ganho(k) : 0); }
 function startFile() { if (!fileBuf) return; const t = nextT; fileSrc = A.createBufferSource(); fileSrc.buffer = fileBuf; fileSrc.loop = true; fileSrc.loopStart = SONNORA.musicaInicio || 0; tempo(); fileSrc.connect(N.file); fileSrc.start(t, SONNORA.musicaInicio || 0); }
 
 /* a música de abertura, guardada para o botão de voltar */
@@ -264,6 +266,7 @@ const S = window.Synth = {
   /* pausa: o som some rápido e o play continua do mesmo ponto */
   pausa() { const p = acaba ? 0 : step; S.stop(); S.fade(false, .15); volta = p; },
   stop() { volta = 0; clearTimeout(fimT); pede = -1; vira = null; acaba = 0; playing = false; clearInterval(timer); if (fileSrc) { fileSrc.stop(); fileSrc = null; } queue.length = 0; },
+  nivel, volume(k, v) { nivel[k] = Math.max(0, Math.min(1, v)); layerGains(); },
   layer(k) { if (fileBuf && !S.touched[k]) { S.touched[k] = true; on[k] = true; } else on[k] = !on[k]; layerGains(); },
   // compõe uma canção nova, alternando clima sombrio (menor) e luminoso (maior)
   compose(seed) {

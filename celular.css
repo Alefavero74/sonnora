@@ -184,3 +184,7 @@
 .cel .plutao{padding-bottom:20px}.cel body>footer{padding-top:42px}
 /* sem botão de compartilhar no celular */
 .cel .fab{display:none}
+/* volume no próprio pad: segurar e arrastar para cima ou para baixo. O nível é a cor que enche o pad */
+.cel .vol-i{display:none}.cel #synth.aberta #layers .pad{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.cel #synth.aberta #layers .pad:before{content:"";position:absolute;inset:auto 0 0;height:calc(var(--v,.8)*100%);background:color-mix(in srgb,var(--cor) 17%,transparent);border-top:2px solid color-mix(in srgb,var(--cor) 75%,transparent);pointer-events:none}.cel #synth.aberta #layers .pad:not(.lit):before{opacity:.35}
+.cel #synth.aberta #layers .pad.mexe:before{background:color-mix(in srgb,var(--cor) 34%,transparent);border-top-color:#fff}

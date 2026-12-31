@@ -12,7 +12,7 @@
   const AJUDA = 'Se a tela não virar, desligue o bloqueio de rotação do celular.';
   /* convite numa seção: girar o celular já abre. O toque no cartão serve a quem chegou com ele deitado ou, no Android, está com o giro bloqueado. abre e fecha são avisados quando a tela cheia entra e sai */
   const convite = (sec, onde, { titulo, abre, fecha }) => {
-    const c = mk('div', 'gira', `<span class="gira-cel"><img src="assets/synth-celular.avif?v=5" alt="" width="740" height="342" loading="lazy" decoding="async"></span><p><b class="em-pe">${titulo}</b><b class="de-lado">Toque aqui para abrir</b></p>`), aj = mk('p', 'gira-ajuda', AJUDA); c.tabIndex = 0; c.setAttribute('role', 'button');
+    const c = mk('div', 'gira', `<span class="gira-cel"><img src="assets/synth-celular.avif?v=6" alt="" width="740" height="342" loading="lazy" decoding="async"></span><p><b class="em-pe">${titulo}</b><b class="de-lado">Toque aqui para abrir</b></p>`), aj = mk('p', 'gira-ajuda', AJUDA); c.tabIndex = 0; c.setAttribute('role', 'button');
     c.append(aj); onde.after(c);
     const p = { sec, visto: false, abre, fecha, aj }; partes.push(p);
     /* no Android o toque deita a tela; no iPhone só a pessoa pode girar */

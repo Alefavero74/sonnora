@@ -53,6 +53,10 @@
   setInterval(() => { if (want && !on && Date.now() - since > 12000) { want = false; note.textContent = 'A música não abriu. Confira a conexão e tente de novo.'; paint(); } }, 1000);
   paint(); prog();
   new IntersectionObserver((e, o) => { if (e.at(-1).isIntersecting) { o.disconnect(); if (!f) wire(); } }, { rootMargin: '60% 0px' }).observe(sec);
+  /* a capa vem do servidor do Spotify, que é lento: é pedida logo depois da abertura, para não disputar com ela, ou antes se a pessoa já chegou perto */
+  { const c = slot.querySelector('img[data-src]'), traz = () => { if (!c.dataset.src) return; const u = c.dataset.src; delete c.dataset.src; c.loading = 'eager'; c.src = u; sec.style.setProperty('--capa-disco', `url(${u})`); };
+    const depois = () => setTimeout(traz, 1500); document.readyState === 'complete' ? depois() : addEventListener('load', depois);
+    new IntersectionObserver((e, o) => { if (!e.at(-1).isIntersecting) return; o.disconnect(); traz(); }, { rootMargin: '1200px 0px' }).observe(sec); }
   document.querySelector('#play').addEventListener('click', e => { if (e.isTrusted && (on || want)) pause(); });
   document.querySelector('#telao .ouvir').addEventListener('click', () => { if (on || want) pause(); });
   document.addEventListener('play', e => { if (!e.target.muted && e.target.closest?.('.shot,.reel') && (on || want)) pause(); }, true);
