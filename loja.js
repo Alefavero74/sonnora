@@ -17,6 +17,8 @@ window.SONNORA_LOJA = [
   { nome: 'Auge em VHS', detalhe: 'Preta', preco: 89.9, tamanhos: ['P', 'M', 'G', 'GG'], frente: 'assets/loja/auge-vhs.avif?v=12', modelo: 'assets/loja/modelo-auge-vhs.avif?v=4', estampa: 'assets/loja/estampa-auge-vhs.avif?v=3', costas: '' },
   { nome: 'Singularidade Groovitacional', detalhe: 'Preta', preco: 89.9, tamanhos: ['P', 'M', 'G', 'GG'], frente: 'assets/loja/singularidade.avif?v=12', modelo: 'assets/loja/modelo-singularidade.avif?v=4', estampa: 'assets/loja/estampa-singularidade.avif?v=3', costas: '' }
 ];
+// No celular a loja não aparece. Para ela voltar, apague a linha abaixo
+if (document.documentElement.classList.contains('cel')) window.SONNORA_LOJA = [];
 
 { const sec = document.querySelector('#loja'), dev = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), digitos = String(window.SONNORA?.whatsapp || '').replace(/\D/g, ''), num = digitos.length > 11 ? digitos : '', lista = window.SONNORA_LOJA.filter(p => p.frente && p.preco);
   const arara = sec.querySelector('.loja-arara'), ped = sec.querySelector('.loja-pedido'), jan = sec.querySelector('.loja-janela'), $j = c => jan.querySelector('.loja-' + c), calma = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -32,7 +34,7 @@ window.SONNORA_LOJA = [
     if (foco) corpo.querySelector(`[data-k="${CSS.escape(foco)}"]`)?.focus({ preventScroll: true });
     const v = [...itens.values()], q = v.reduce((s, x) => s + x.n, 0); total.textContent = `${q} ${q === 1 ? 'camiseta' : 'camisetas'}, ${reais(v.reduce((s, x) => s + x.n * x.p.preco, 0))}, frete grátis`; };
   ped.querySelector('.btn').onclick = () => { if (!num) return aviso.textContent = 'Os pedidos pelo WhatsApp abrem em breve.';
-    const txt = ['Olá, Sonnora! Quero comprar:', ...[...itens.values()].map(({ p, t, n }) => `${n} x camiseta ${p.nome}, tamanho ${t}`), `Total: ${total.textContent}`, 'Pagamento via PIX.'].join('\n'); open(`https://wa.me/${num}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener'); aviso.textContent = 'Seu pedido está pronto no WhatsApp. Agora é só tocar em enviar por lá.'; };
+    const txt = ['Olá, Sonnora! Quero comprar:', ...[...itens.values()].map(({ p, t, n }) => `${n} x camiseta ${p.nome}, tamanho ${t}`), `Total: ${total.textContent}`, 'Pagamento via PIX.'].join('\n'); open(`https://wa.me/${num}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener'); aviso.textContent = ''; };
 
   /* janela: a camiseta grande, com preço, e tamanho */
   const marca = u => $j('ver').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === u));

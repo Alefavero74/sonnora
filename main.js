@@ -36,24 +36,42 @@ const start = async rise => { await S.play(rise); ui(); };
 let song = { seed: 0, name: 'D minor', p: base }; const bits = () => Object.values(S.beat).map(r => r.reduce((n, v) => n * 2 + (v ? 1 : 0), 0).toString(16).padStart(4, '0')).join(''); song.beat = bits();
 const compose = seed => {
   const r = S.rng(seed ^ 0x5bd1e995), any = a => a[r() * a.length | 0], name = S.compose(seed);
+  const abre = !seed;
   const dark = S.mood === 'dark', p = { ...base, vol: S.P.vol, bpm: (dark ? 108 : 118) + Math.round(r() * 14), wave: any(dark ? [0, 1, 1] : [1, 1, 2]), detune: .05 + r() * .3, bright: dark ? .35 + r() * .25 : .5 + r() * .3, release: .1 + r() * .25, cutoff: .78 + r() * .16, res: r() * .22,
     arpMode: any([0, 0, 1, 2]), arpRate: any(dark ? [1, 1, 3] : [3, 3, 1]), arpOct: any([1, 1, 2]), arpGate: .2 + r() * .25, jump: any([1, 1, 2]),
     echo: .12 + r() * .22, echoTime: any([1, 2, 2]), reverb: dark ? .28 + r() * .2 : .16 + r() * .16, chorus: .25 + r() * .4 };
+  if (abre) Object.assign(p, base, { vol: S.P.vol });
   S.set('ftype', 'lowpass'); for (const k in p) { S.set(k, p[k]); K[k]?.(); } drawSeg(); drawGrid();
   if (!S.hasFile) for (const k in S.on) if (!S.on[k]) S.layer(k); drawLayers();
   song = { seed, name, p, beat: bits() }; drawVoices();
 };
-let trade = 0;
-$('#random').onclick = async () => {
-  /* a atual some em 0,4 s e a próxima entra em fade in de 3 s; vários cliques seguidos valem um só */
-  const me = ++trade, was = S.playing; if (was) { S.fade(false, .4); await new Promise(r => setTimeout(r, 420)); if (me !== trade) return; if (!S.playing) return; }
-  compose((1 + Math.random() * 1e9 | 0) * 2 + (S.mood === 'dark' ? 0 : 1)); S.stop(); await start(3); showName();
+/* anterior e próxima: a fila guarda cada música do jeito que o visitante deixou. No fim da fila, a próxima é composta na hora.
+   A atual some em 0,4 s e a outra entra em fade in de 3 s; vários cliques seguidos valem um só */
+let trade = 0, vez = 0; const fila = [];
+const troca = async d => {
+  if (d < 0 && !vez) return;
+  const me = ++trade; if (S.playing) { S.fade(false, .4); await new Promise(r => setTimeout(r, 420)); if (me !== trade) return; if (!S.playing) return; }
+  fila[vez] = saveSong(); S.stop(); vez += d;
+  if (fila[vez]) loadSong(fila[vez]); else compose((1 + Math.random() * 1e9 | 0) * 2 + (S.mood === 'dark' ? 0 : 1));
+  $('#prev').disabled = !vez; await start(3); showName();
 };
+$('#random').onclick = () => troca(1); $('#prev').onclick = () => troca(-1);
 const showName = () => { const h = $('#xyhint'); h.hidden = false; h.textContent = `${song.name}, ${S.P.bpm} BPM`; };
 
 /* ---------- play ---------- */
-const ui = () => { const p = S.playing; if (p) feito('play'); press($('#play'), p); $('#play span').textContent = p ? 'Stop' : 'Play'; };
-$('#play').onclick = () => { if (S.playing) { S.stop(); ui(); } else start(); };
+const ui = () => { const p = S.playing; if (p) feito('play'); press($('#play'), p); $('#play').ariaLabel = p ? 'Pausar' : 'Tocar'; mostraVirada(-1); $('#fim').disabled = !p; };
+$('#play').onclick = () => { if (S.playing) { S.pausa(); ui(); } else start(); };
+
+/* ---------- viradas e final ---------- */
+/* cada botão mostra o desenho da própria virada; as barras acendem passo a passo enquanto ela toca */
+const viradas = S.VIRADAS.map((v, i) => { const b = el('button', { type: 'button', innerHTML: `<span lang="en">${v.nome}</span><i aria-hidden="true">${v.b.map(h => `<u style="--h:${h || .12}"></u>`).join('')}</i>`, async onclick() {
+  if (!sounding('drums')) { S.layer('drums'); drawLayers(); }
+  if (S.playing) { await S.virada(i); return mostraVirada(tocando); }
+  const d = await S.virada(i), me = ++solo; if (!d) return;
+  for (let st = 8; st < 17; st++) setTimeout(() => { if (me !== solo || S.playing) return; mostraVirada(st < 16 ? i : -1, st); if (st < 16) for (const k of new Set(v.n.filter(n => Math.floor(n[0]) === st).map(n => ({ Clap: 'Snare', Eletro: 'Tom' })[n[1]] || n[1]))) bate(k, st); }, (st - 8) * d * 1000 + 30); } }); $('#viradas').append(b); return b; });
+let tocando = -1, solo = 0;
+function mostraVirada(v, st = -1) { tocando = v; const fim = S.acabando; viradas.forEach((b, i) => { b.classList.toggle('vira-on', i === v && !fim); b.classList.toggle('vira-vem', S.pedida === i); if (i === v || b.dataset.v) { [...b.lastChild.children].forEach((u, n) => u.classList.toggle('on', i === v && n <= st - 8)); b.dataset.v = i === v ? 1 : ''; } }); $('#fim').classList.toggle('vira-on', fim); $('#fim span').textContent = fim ? 'Finalizando' : 'Finalizar'; }
+$('#fim').onclick = () => { S.finaliza(); mostraVirada(tocando); }; S.onfim = () => ui();
 
 /* ---------- camadas e batida ---------- */
 /* o pad escolhe o instrumento e troca o painel ao lado; a chave embaixo liga e desliga o som dele */
@@ -63,7 +81,7 @@ const pickInst = k => { inst = k; const d = k === 'drums'; $('.beat').dataset.i 
 const ICO = { drums: 'M4 9.500c0-2 3.600-3.500 8-3.500s8 1.500 8 3.500-3.600 3.500-8 3.500-8-1.500-8-3.500zM4 9.500V17c0 2 3.600 3.500 8 3.500s8-1.500 8-3.500V9.500M8 12.700v7.200M16 12.700v7.200M12 9 5 2M12 9l7-7', bass: 'M6 9.500a2 2 0 1 0 2-2.300C6.500 7 5.500 8.200 6 9.500zM6 9C5.500 5.500 8 3.500 11 3.500c3.500 0 5.500 2.500 5.500 5.700C16.500 14.500 12 18.500 6 21M20 7v.1M20 12v.1', chords: 'M3 5h18v14H3zM9 5v14M15 5v14M7.500 5v8h3V5M13.500 5v8h3V5', arp: 'M3 19h4.500v-5H12V9h4.500V4H21', lead: 'M2.500 15 8 6v12l6.500-12v12L21 7.500' };
 let feito = () => { };
 S.LAYERS.forEach(([k, n]) => $('#layers').append(el('div', { className: 'lay i-' + k }, el('button', { type: 'button', className: 'pad', innerHTML: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[k]}"/></svg><span>${n}</span><i></i>`, onclick() { if (!sounding(k)) S.layer(k); pickInst(k); feito('banda'); } }), el('button', { type: 'button', className: 'sw', ariaLabel: `${n} sound`, onclick() { S.layer(k); drawLayers(); feito('banda'); } }))));
-/* linhas e timbres do instrumento escolhido. No arpejo, a linha gira os próprios botões do painel Arpeggio */
+/* linhas e timbres do instrumento escolhido. No arpejo, a linha gira os próprios botões do painel Arp */
 const ARP = ['arpMode', 'arpRate', 'arpOct', 'arpGate', 'arpRep', 'jump'], own = () => song.p, lineOf = k => k === 'arp' ? S.LINES.arp.findIndex((l, i) => ARP.every(p => Math.abs((l || own())[p] - S.P[p]) < .001)) : S.sel[k][0];
 const go = () => { if (!S.playing) start(); };
 const drawVoices = () => {
@@ -76,8 +94,20 @@ for (let i = 0; i < 6; i++) {
   $('#sounds').append(el('button', { type: 'button', onclick() { S.sel[inst][1] = i; if (!sounding(inst)) { S.layer(inst); drawLayers(); } drawVoices(); go(); } }));
 }
 const cells = {};
-for (const k in S.beat) { const row = el('div', { className: 'row' }, el('span', { textContent: k })); cells[k] = S.beat[k].map((_, i) => { const b = el('button', { type: 'button', ariaLabel: `${k}, step ${i + 1}`, onclick() { S.beat[k][i] = !S.beat[k][i]; S.edited = true; drawGrid(); feito('batida'); } }); row.append(b); return b; }); $('#grid').append(row); }
+const PECAS = { Kick: '#ff2f45', Snare: '#ff5a55', Hat: '#ff7d72', Tom: '#ffa08c' }, nomes = {};
+const marca = (k, i, v) => { if (S.beat[k][i] === v) return; S.beat[k][i] = v; S.edited = true; press(cells[k][i], v); feito('batida'); if (v) { if (!S.playing) S.toca(k, i); bate(k, i); } };
+const bate = (k, i) => { if (calm) return; cells[k][i].animate([{ transform: 'scale(1.16)', filter: 'brightness(1.7)' }, { transform: 'none', filter: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,.7,.3,1)' }); nomes[k].animate([{ color: PECAS[k], textShadow: `0 0 12px ${PECAS[k]}` }, {}], { duration: 380, easing: 'ease-out' }); };
+/* clique acende ou apaga; segurando e arrastando, pinta vários de uma vez */
+let pinta = null, pintou = false;
+for (const k in S.beat) { const row = el('div', { className: 'row' }, nomes[k] = el('span', { textContent: k })); row.style.setProperty('--cor', PECAS[k]); cells[k] = S.beat[k].map((_, i) => { const b = el('button', { type: 'button', ariaLabel: `${k}, step ${i + 1}`, onclick() { if (!pintou) marca(k, i, !S.beat[k][i]); } }); b.style.gridColumn = 2 + i + (i >> 2); b.casa = [k, i]; row.append(b); return b; }); $('#grid').append(row); }
+{ const g = $('#grid'), fim = () => { pinta = null; setTimeout(() => pintou = false); };
+  g.addEventListener('pointerdown', e => { const b = e.target.closest('button'); pintou = false; if (!b || e.button) return; pinta = { b, v: !S.beat[b.casa[0]][b.casa[1]] }; if (b.hasPointerCapture?.(e.pointerId)) b.releasePointerCapture(e.pointerId); });
+  g.addEventListener('pointermove', e => { if (!pinta) return; const b = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('#grid button'); if (!b || b === pinta.b && !pintou) return; if (!pintou) { pintou = true; marca(...pinta.b.casa, pinta.v); pinta.u = pinta.b.casa; }
+    const [k, i] = b.casa, [uk, ui] = pinta.u, d = Math.sign(i - ui); if (uk === k) for (let n = ui; n !== i; n += d) marca(k, n, pinta.v); /* arraste rápido: preenche o que ficou no caminho */
+    marca(k, i, pinta.v); pinta.u = b.casa; });
+  addEventListener('pointerup', fim); addEventListener('pointercancel', fim); }
 const drawGrid = () => { for (const k in cells) cells[k].forEach((b, i) => press(b, S.beat[k][i])); }; drawGrid(); pickInst('drums');
+window.Playground = { get inst() { return inst; }, escolhe: pickInst }; /* usado pela versão celular */
 
 /* o medidor de cada instrumento pula quando ele toca */
 const medidor = $$('#layers .pad i'), pulsa = st => { if (!calm && rackSeen) S.LAYERS.forEach(([k], i) => { if (sounding(k) && (k === 'drums' ? Object.values(S.beat).some(r => r[st]) : S.notes(k, Math.max(0, lineOf(k)), own()).some(n => Math.floor(n[0]) === st))) medidor[i].animate([{ clipPath: `inset(${k === 'drums' && !S.beat[Object.keys(S.beat)[0]][st] ? 40 : 0}% 0 0)` }, { clipPath: 'inset(86% 0 0)' }], { duration: 420, easing: 'cubic-bezier(.2,.6,.4,1)' }); }); };
@@ -86,7 +116,7 @@ let rackSeen = false; new IntersectionObserver(e => rackSeen = e[0].isIntersecti
 /* ---------- a música no link: semente ~ botões mexidos ~ batida ~ camadas mudas ---------- */
 const saveSong = () => [song.seed.toString(36), Object.keys(S.D).filter(k => k !== 'vol' && Math.abs(S.P[k] - song.p[k]) > .001).map(k => `${k}.${Math.round(S.P[k] * 1000)}`).concat(S.P.ftype === 'lowpass' ? [] : `ftype.${S.P.ftype}`).join('_'), bits() === song.beat ? '' : bits(), S.LAYERS.map(l => l[0]).filter(k => !S.on[k]).join('_'), Object.values(S.sel).flat().join('')].join('~').replace(/~0{8}$/, '');
 const loadSong = t => {
-  const [sd, kn, bt, off, vc] = t.split('~'), seed = parseInt(sd, 36); if (!(seed >= 0 && seed < 4e9)) return; if (seed) compose(seed);
+  const [sd, kn, bt, off, vc] = t.split('~'), seed = parseInt(sd, 36); if (!(seed >= 0 && seed < 4e9)) return; compose(seed);
   for (const e of (kn || '').split('_')) { const [k, v] = e.split('.'); if (k === 'ftype') { if (FT.some(f => f[0] === v)) S.set(k, v); continue; } if (!Object.hasOwn(S.D, k) || k === 'vol' || !/^-?\d+$/.test(v)) continue; const [, min, max, , st] = S.D[k]; let n = Math.max(min, Math.min(max, v / 1000)); if (st) n = Math.round(n / st) * st; S.set(k, n); K[k]?.(); }
   if (/^[0-9a-f]{16}$/.test(bt || '')) { Object.keys(S.beat).forEach((k, r) => { const n = parseInt(bt.substr(r * 4, 4), 16); for (let i = 0; i < 16; i++) S.beat[k][i] = !!(n >> (15 - i) & 1); }); S.edited = true; }
   for (const k of (off || '').split('_')) if (Object.hasOwn(S.on, k) && S.on[k]) S.layer(k);
@@ -105,7 +135,7 @@ xyc.onpointermove = e => { if (cur || e.pointerType === 'mouse' && S.playing) mv
 xyc.onkeydown = e => { const q = { ArrowLeft: [-.05, 0], ArrowRight: [.05, 0], ArrowUp: [0, .05], ArrowDown: [0, -.05] }[e.key]; if (!q) return; e.preventDefault(); cur = cur || { x: .6, y: .3 }; cur = { x: Math.max(0, Math.min(1, cur.x + q[0])), y: Math.max(0, Math.min(1, cur.y + q[1])) }; drive(cur); };
 /* dicas do Playground: ponto, linha e texto. Cada uma some quando o visitante faz o que ela ensina; o botão chama todas de volta */
 { const rk = $('.rack'), bt = $('.synth .dicas-bt'), mouse = matchMedia('(hover:hover)').matches; $('#xyhint').textContent = mouse ? 'Dê o Play e passe o mouse aqui para mudar o som' : 'Arraste o dedo aqui para mudar o som';
-  const TX = { play: ['Comece pelo Play', 'A música toca na hora. Em Trocar música, você ganha outra.'], tela: ['Mude o som na tela', (mouse ? 'Passe o mouse' : 'Arraste o dedo') + ' por ela. Para os lados, o som abre e fecha. Para cima, ganha eco.'], banda: ['Escolha os instrumentos', 'Clique em um deles para trocar a melodia e o timbre. A chave embaixo liga e desliga.'], batida: ['Monte a sua batida', 'Clique em Drums e acenda os quadradinhos. Cada um é um tempo do ritmo.'] };
+  const TX = { play: ['Comece pelo Play', 'A música toca na hora. As setas trocam de música.'], tela: ['Mude o som na tela', (mouse ? 'Passe o mouse' : 'Arraste o dedo') + ' por ela. Para os lados, o som abre e fecha. Para cima, ganha eco.'], banda: ['Escolha os instrumentos', 'Clique em um deles para trocar a melodia e o timbre. A chave embaixo liga e desliga.'], batida: ['Monte a sua batida', 'Clique em Drums e acenda os quadradinhos. Cada um é um tempo do ritmo.'] };
   let cx = null; const lembra = () => { try { localStorage.sonnoraPlay = 1; } catch { } }, fecha = () => { if (!cx) return; const v = cx; cx = null; press(bt, false); lembra(); v.classList.add('sai'); setTimeout(() => v.remove(), 400); };
   const abre = () => { cx = el('div', { className: 'ensina', innerHTML: Object.entries(TX).map(([k, [a, b]]) => `<div class="en-${k}"><i></i><u></u><p><b>${a}</b>${b}</p></div>`).join('') }); rk.append(cx); press(bt, true); };
   feito = k => { const d = cx?.querySelector('.en-' + k + ':not(.ok)'); if (!d) return; d.classList.add('ok'); if (!cx.querySelector('div:not(.ok)')) setTimeout(fecha, 500); };
@@ -118,7 +148,7 @@ rack.ondrop = async e => { e.preventDefault(); const f = e.dataTransfer.files[0]
 /* ---------- logo: cada letra é uma faixa do espectro ---------- */
 const LET = [['M58.500 0H233V117H58.500A58.500 58.500 0 0 1 58.500 0ZM0 117H174.500A58.500 58.500 0 0 1 174.500 234H0Z', 0, 234], ['M249 117a117 117 0 1 0 234 0a117 117 0 1 0-234 0Z', 248, 236], ['M500 234V5L605 112V0H703V45H651V161L545.500 54V234Z', 498, 206], ['M767 117a117 117 0 1 0 234 0a117 117 0 1 0-234 0Z', 766, 236], ['M1022 0H1160A92 92 0 0 1 1206 172L1258 234H1022Z', 1021, 238], ['M1388 0L1516 234H1260Z', 1259, 258]].map(([d, x, w]) => ({ p: new Path2D(d), x, w }));
 const N2 = new Path2D('M548 231.500V60L654 168V48H750V231.500Z'), LW = 1516, LH = 234;
-const spr = el('canvas', { width: 1524, height: 242 }), sg = spr.getContext('2d'), lv = [0, 0, 0, 0, 0, 0];
+const spr = el('canvas', { width: 1524, height: 242 }), sg = spr.getContext('2d'), lv = [.08, .12, .16, .2, .24, .28]; /* altura fixa das listras de cada letra */
 function sprite() {
   sg.setTransform(1, 0, 0, 1, 0, 0); sg.clearRect(0, 0, 1524, 242); sg.translate(4, 4); sg.globalCompositeOperation = 'source-over'; sg.fillStyle = sg.strokeStyle = '#fff1e8';
   LET.forEach(l => sg.fill(l.p));
@@ -126,15 +156,16 @@ function sprite() {
   LET.forEach((l, i) => { for (let r = 0; r < R; r++) { const c = h * lv[i] * (.25 + .75 * r / (R - 1)); if (c > .4) sg.fillRect(l.x, (r + 1) * h - c, l.w, c); } });
   sg.globalCompositeOperation = 'source-over'; sg.lineWidth = 5; sg.stroke(N2);
   sg.globalCompositeOperation = 'source-atop'; const gr = sg.createLinearGradient(0, 0, 0, LH); gr.addColorStop(.25, 'rgba(255,60,60,0)'); gr.addColorStop(.75, 'rgba(255,34,50,.8)'); gr.addColorStop(1, 'rgba(120,4,24,.97)'); sg.fillStyle = gr; sg.fillRect(-4, -4, 1524, 242);
-  const sx = ((performance.now() / 9) % 3200) - 700, sh = sg.createLinearGradient(sx, 0, sx + 420, 120); sh.addColorStop(0, 'rgba(255,255,255,0)'); sh.addColorStop(.5, 'rgba(255,255,255,.75)'); sh.addColorStop(1, 'rgba(255,255,255,0)'); sg.fillStyle = sh; sg.fillRect(-4, -4, 1524, 242);
 }
 const lc = $('#logo'), lg = lc.getContext('2d'), bc = $('#band'), bg = bc.getContext('2d'), hero = $('.hero');
-let W, H, dpr, lw, lx = null, top0; const mob = () => innerWidth <= 760 && innerWidth / innerHeight < 1.3;
-const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = hero.clientWidth; H = hero.clientHeight; lc.width = W * dpr; lc.height = H * dpr; lw = mob() ? W * 1.75 : Math.min(W * .92, H * 1.75); top0 = mob() ? H * .13 : Math.max(58, H * .105); if (lx == null) lx = mob() ? 16 : W * .04; const r = xyc.getBoundingClientRect(); xyc.width = r.width * dpr; xyc.height = r.height * dpr; };
-new ResizeObserver(size).observe(document.body); size();
+let W, H, dpr, lw, top0; const mob = () => innerWidth <= 760 && innerWidth / innerHeight < 1.3;
+/* no celular, a mesma composição do computador, reduzida para caber na largura da tela */
+const cena = $('.scene.front'), redu = () => { const u = cena.offsetWidth / 2000; return .63 * Math.min(1, hero.clientWidth / u / 915); };
+const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = hero.clientWidth; H = hero.clientHeight; if (lc.width !== Math.round(W * dpr) || lc.height !== Math.round(H * dpr)) { lc.width = Math.round(W * dpr); lc.height = Math.round(H * dpr); } lw = mob() ? W * .92 : Math.min(W * .92, H * 1.75); top0 = mob() ? cena.offsetTop + cena.offsetWidth / 2000 * (348 - 475 * redu()) : Math.max(58, H * .105); const r = xyc.getBoundingClientRect(); xyc.width = r.width * dpr; xyc.height = r.height * dpr; };
+{ const ro = new ResizeObserver(size); ro.observe(document.body); ro.observe(xyc); } size();
 /* integrantes: [arquivo, x do centro e base na foto do fundo, escala, faixa do espectro, profundidade] */
 const BX = 460, BY = -330, BWd = 1540;
-// no celular: vocalista ao centro e os outros quatro na frente [x, base, escala]
+// posições só do cartão de compartilhar em pé: vocalista ao centro e os outros quatro na frente [x, base, escala]
 const MOB = { voz: [1255, 372, .47], bateria: [1155, 466, .23], teclas: [1345, 428, .35], baixo: [1057.5, 478, .31], guitarra: [1468, 440, .31] };
 const CREW = [['voz', 1150, 445, .44, 3, .35], ['baixo', 663, 505, .46, 1, 1], ['bateria', 838, 502, .34, 0, .6], ['teclas', 1500, 432, .54, 2, .7], ['guitarra', 1705, 425, .46, 4, 1]]
   .map(([n, x, y, k]) => { const im = new Image(); im.onload = () => drawBand(); leve(im, `assets/${n}.avif?v=4`); return { n, im, x, y, k }; });
@@ -142,7 +173,8 @@ const CREW = [['voz', 1150, 445, .44, 3, .35], ['baixo', 663, 505, .46, 1, 1], [
 /* a banda fica parada: é desenhada uma vez, quando a foto chega ou a tela muda de tamanho */
 function drawBand() {
   const q = bc.width / BWd; bg.setTransform(1, 0, 0, 1, 0, 0); bg.clearRect(0, 0, bc.width, bc.height); bg.setTransform(q, 0, 0, q, -BX * q, -BY * q);
-  for (const m of CREW) { if (!m.im.complete || !m.im.width) continue; const [mx, my, mk] = mob() ? MOB[m.n] : [m.x, m.y, m.k], s = mk, w = m.im.width * s, h = m.im.height * s; bg.filter = 'none'; bg.drawImage(m.im, mx - w / 2, my - h, w, h); }
+  const f = mob() && redu();
+  for (const m of CREW) { if (!m.im.complete || !m.im.width) continue; const [mx, my, mk] = f ? [1240 + (m.x - 1172) * f, 322 + (m.y - 366) * f, (m.n === 'voz' ? .35 : m.k) * f] : [m.x, m.y - (m.n === 'voz' ? 10 : 38), m.k], s = mk, w = m.im.width * s, h = m.im.height * s; bg.filter = 'none'; bg.drawImage(m.im, mx - w / 2, my - h, w, h); }
 }
 new ResizeObserver(drawBand).observe(document.body);
 /* névoa, feixes, poeira e flare anamórfico */
@@ -167,7 +199,7 @@ function drawPalco(dt) {
   [[.12, .30], [.55, .16], [.94, .34]].forEach(([x, y], i) => { const cx = w * (x + Math.sin(palcoT * (.21 + i * .04) + i * 2) * .07), cy = h * (y + Math.sin(palcoT * .17 + i) * .06), r = w * .5, g = pg.createRadialGradient(cx, cy, 0, cx, cy, r), c = luzes[i].map(Math.round).join(); g.addColorStop(0, `rgba(${c},${forcaLuz})`); g.addColorStop(.55, `rgba(${c},${forcaLuz * .72})`); g.addColorStop(1, `rgba(${c},0)`); pg.fillStyle = g; pg.fillRect(0, 0, w, h); });
 }
 function drawFx(T, dt, live) {
-  if (!calm) drawPalco(dt);
+  drawPalco(dt);
   FH = Math.round(FW * H / W); if (fc.height !== FH) { fc.width = FW; fc.height = FH; }
   const g = fg2, e = live ? .35 + kick * .65 : .45; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, FW, FH); g.globalCompositeOperation = 'lighter';
   const pf = FH * 1.1; for (const [sp, al, yo] of [[9, .34, .12], [-15, .24, .42]]) { g.globalAlpha = al * (.75 + e * .4); const o = ((T * sp) % (pf * 1.6) + pf * 1.6) % (pf * 1.6); for (let x = o - pf * 1.6; x < FW; x += pf * 1.6) g.drawImage(fog, x, FH * yo, pf * 1.6, pf * .75); }
@@ -181,34 +213,52 @@ function drawFx(T, dt, live) {
 }
 
 /* ---------- quadro a quadro ---------- */
-const fq = new Uint8Array(1024), tm = new Uint8Array(2048), RNG = [[2, 6], [6, 14], [14, 34], [34, 80], [80, 180], [180, 420]], avg = [0, 0, 0, 0, 0, 0];
-let last = performance.now(), sy = scrollY, sv = 0, kick = 0, cs = -1, fxOnce = false;
+const fq = new Uint8Array(1024), tm = new Uint8Array(2048);
+let last = performance.now(), kick = 0, cs = -1;
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now; const T = now / 1000, live = S.playing && S.an;
   if (S.an) { S.an.getByteFrequencyData(fq); S.an.getByteTimeDomainData(tm); }
-  if (live) while (S.queue.length && S.queue[0].t <= S.ctx.currentTime) { const q = S.queue.shift(); if (cs >= 0) for (const k in cells) cells[k][cs].classList.remove('now'); cs = q.st; for (const k in cells) cells[k][cs].classList.add('now'); $('#lines').style.setProperty('--s', cs); pulsa(cs); if (q.k || S.hasFile && cs % 4 === 0) kick = 1; if (q.hit) kick = 1.7; }
+  if (live) while (S.queue.length && S.queue[0].t <= S.ctx.currentTime) { const q = S.queue.shift(); if (cs >= 0) for (const k in cells) cells[k][cs].classList.remove('now'); cs = q.st; for (const k in cells) cells[k][cs].classList.add('now'); $('#lines').style.setProperty('--s', cs); pulsa(cs); if (q.vir >= 0 || tocando >= 0 || S.pedida >= 0) mostraVirada(q.vir, cs); if (rackSeen) q.bat.forEach(k => bate(k, cs)); if (q.k || S.hasFile && cs % 4 === 0) kick = 1; if (q.hit) kick = 1.7; }
   else if (cs >= 0) { for (const k in cells) cells[k][cs].classList.remove('now'); cs = -1; $('#lines').style.setProperty('--s', -9); }
   kick *= Math.exp(-dt * 7);
-  RNG.forEach(([a, b], i) => { let e = 0; if (live) { for (let k = a; k < b; k++) e += fq[k]; e /= (b - a) * 255; avg[i] += (e - avg[i]) * .02; e = Math.max(0, Math.min(1, .28 + (e - avg[i]) * 4)); } else e = calm ? 0 : .13 + .13 * Math.sin(T * 1.7 - i * .8); lv[i] += (e * .8 - lv[i]) * (e > lv[i] ? .5 : .16); });
-  sv += ((scrollY - sy) - sv) * .2; sy = scrollY;
-  if (scrollY < H) {
-    if (!calm) lx -= dt * W * (live ? .11 : .07) + Math.abs(sv) * 1.4;
-    const per = lw * 1.1; if (lx < -per) lx += per; sprite();
-    lg.setTransform(dpr, 0, 0, dpr, 0, 0); lg.clearRect(0, 0, W, H);
-    for (let x = lx; x < W; x += per) lg.drawImage(spr, x, top0, lw, lw * 242 / 1524);
-    hero.style.setProperty('--kick', (live ? kick : calm ? 0 : .3 + .3 * Math.sin(T * 1.6)).toFixed(3));
-
-
-    if (!calm || !fxOnce) { fxOnce = true; drawFx(T, dt, live); }
-  }
   if (rackSeen) scope(dt);
   requestAnimationFrame(frame);
 }
 /* letreiro: atravessa o analisador acendendo as próprias células dele. Fonte 5x7, um número por linha */
 const FONT = { B: [30, 17, 17, 30, 17, 17, 30], A: [14, 17, 17, 31, 17, 17, 17], N: [17, 25, 25, 21, 19, 19, 17], D: [30, 17, 17, 17, 17, 17, 30], S: [15, 16, 16, 14, 1, 1, 30], O: [14, 17, 17, 17, 17, 17, 14], R: [30, 17, 17, 30, 20, 18, 17], ' ': [0, 0, 0, 0, 0, 0, 0] };
 const SIGN = calm ? 'SONNORA' : 'BANDA SONNORA', EVERY = 24, SPEED = 17; let signT = EVERY - 3;
+/* pad do celular: radar. Uma volta da varredura é um compasso; cada batida acesa na grade é um ponto (bumbo no centro, tom na borda).
+   O dedo é o alvo: para os lados, filtro; para cima, eco */
+let volta = 0, passo = -1; const brilho = {};
+function radar(dt, w, h, g) {
+  const cx = w / 2, cy = h / 2, R = Math.min(w, h) * .47, d = dpr, arco = (x, y, r, a = 0, b = TAU) => { g.beginPath(); g.arc(x, y, Math.max(.1, r), a, b); }, linha = (x0, y0, x1, y1) => { g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
+  $('#xyhint').style.opacity = 1;
+  if (S.playing) { volta += dt * S.P.bpm / 240; if (cs >= 0 && cs !== passo) { let e = cs / 16 - volta % 1; e -= Math.round(e); volta += e * .6; } } else if (!calm) volta += dt / 9; passo = cs;
+  const ang = volta * TAU - TAU / 4;
+  /* fundo, anéis, mira e marcas dos 16 tempos */
+  let f = g.createRadialGradient(cx, cy, 0, cx, cy, R * 1.5); f.addColorStop(0, `rgba(150,16,40,${.34 + kick * .16})`); f.addColorStop(.7, 'rgba(70,6,22,.3)'); f.addColorStop(1, 'rgba(10,2,5,0)'); g.fillStyle = f; g.fillRect(0, 0, w, h);
+  g.lineWidth = d; g.strokeStyle = '#ff5a6a'; for (let i = 1; i <= 6; i++) { g.globalAlpha = i === 4 ? .75 : i > 4 ? .13 : .3; arco(cx, cy, R * i / 4); g.stroke(); }
+  g.globalAlpha = .3; linha(cx, 0, cx, h); linha(0, cy, w, cy);
+  for (let i = 0; i < 64; i++) { const t = i / 64 * TAU - TAU / 4, l = i % 16 ? i % 4 ? .03 : .06 : .1; g.globalAlpha = i % 4 ? .35 : .8; linha(cx + Math.cos(t) * R, cy + Math.sin(t) * R, cx + Math.cos(t) * R * (1 - l), cy + Math.sin(t) * R * (1 - l)); }
+  /* varredura com rastro */
+  const F = 30, leque = TAU * .28; g.fillStyle = '#ff2f4a'; for (let i = 0; i < F; i++) { g.globalAlpha = .34 * (1 - i / F) ** 2; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, R, ang - leque * (i + 1) / F, ang - leque * i / F + .004); g.fill(); }
+  g.globalAlpha = .95; g.strokeStyle = '#fff1e8'; g.lineWidth = 1.6 * d; linha(cx, cy, cx + Math.cos(ang) * R, cy + Math.sin(ang) * R);
+  /* pontos da batida: acendem quando a varredura passa */
+  Object.keys(S.beat).forEach((k, r) => S.beat[k].forEach((v, i) => { const id = k + i; if (v && S.playing && cs === i) brilho[id] = 1; const b = brilho[id] = (brilho[id] || 0) * Math.exp(-dt * 3.2); if (!v) return;
+    const t = i / 16 * TAU - TAU / 4, rr = R * (.27 + r * .2), x = cx + Math.cos(t) * rr, y = cy + Math.sin(t) * rr; g.fillStyle = PECAS[k]; if (b > .03) { g.globalAlpha = b * .35; arco(x, y, (3 + b * 8) * d); g.fill(); } g.globalAlpha = .42 + b * .58; arco(x, y, (2 + b * 1.6) * d); g.fill(); }));
+  /* onda do som em volta do centro */
+  g.globalAlpha = .9; g.strokeStyle = '#fff1e8'; g.lineWidth = 1.5 * d; g.beginPath(); for (let i = 0; i <= 120; i++) { const v = S.an ? (tm[i % 120 * 8] - 128) / 128 : 0, t = i / 120 * TAU, r = R * (.13 + v * .11 * Math.sin(Math.PI * (i % 120) / 120)); g.lineTo(cx + Math.cos(t) * r, cy + Math.sin(t) * r); } g.stroke();
+  /* nomes dos eixos */
+  g.globalAlpha = 1;
+  /* alvo */
+  if (cur) trail.push({ ...cur }); if (trail.length > (cur ? 22 : 0)) trail.shift();
+  trail.forEach((p, i) => { g.globalAlpha = (i + 1) / trail.length * .4; g.fillStyle = '#ff2f3f'; arco(p.x * w, (1 - p.y) * h, (2 + i * .3) * d); g.fill(); });
+  if (cur) { const x = cur.x * w, y = (1 - cur.y) * h, p = performance.now() / 700 % 1; g.strokeStyle = '#fff1e8'; g.lineWidth = d; g.globalAlpha = .55; linha(x, 0, x, h); linha(0, y, w, y); g.lineWidth = 2 * d; g.globalAlpha = 1; arco(x, y, 13 * d); g.stroke(); g.globalAlpha = 1 - p; arco(x, y, (13 + p * 26) * d); g.stroke(); g.globalAlpha = 1; g.fillStyle = '#fff1e8'; arco(x, y, 4.5 * d); g.fill(); }
+  g.globalAlpha = 1;
+}
 function scope(dt) {
   const w = xyc.width, h = xyc.height, g = xg; g.clearRect(0, 0, w, h);
+  if (w < h * 1.6) return radar(dt, w, h, g);
   const n = 72, bw = w / n, rh = h / 17, cols = SIGN.length * 6 - 1, pass = calm ? 6 : (n + cols) / SPEED;
   signT += dt; if (signT > EVERY + pass) signT = 0; const sign = signT >= EVERY; $('#xyhint').style.opacity = sign ? 0 : 1;
   g.globalAlpha = sign ? .5 : 1; for (let i = 0; i < n; i++) { const v = S.an ? fq[Math.floor(2 * Math.pow(300, i / n))] / 255 : 0, c = Math.round(v * 16); for (let r = 0; r < c; r++) { g.fillStyle = r > 11 ? '#ff2f3f' : r > 6 ? '#a30f24' : '#56081a'; g.fillRect(i * bw + 1, h - (r + 1) * h / 17, bw - 3, h / 17 - 3); } }
@@ -222,6 +272,9 @@ function scope(dt) {
   trail.forEach((p, i) => { g.globalAlpha = (i + 1) / trail.length * .6; g.strokeStyle = '#ff2f3f'; g.lineWidth = 3 * dpr; g.beginPath(); g.arc(p.x * w, (1 - p.y) * h, (6 + i * 1.3) * dpr, 0, TAU); g.stroke(); }); g.globalAlpha = 1;
   if (cur) { g.strokeStyle = '#fff1e8'; g.lineWidth = dpr; g.beginPath(); g.moveTo(cur.x * w, 0); g.lineTo(cur.x * w, h); g.moveTo(0, (1 - cur.y) * h); g.lineTo(w, (1 - cur.y) * h); g.stroke(); }
 }
+/* topo parado: letras, luzes e névoa são desenhadas uma vez e de novo só quando a janela muda de tamanho */
+function drawTopo() { size(); sprite(); lg.setTransform(dpr, 0, 0, dpr, 0, 0); lg.clearRect(0, 0, W, H); lg.drawImage(spr, (W - lw) / 2 + (mob() ? 0 : W * .033), top0, lw, lw * 242 / 1524); hero.style.setProperty('--kick', .3); drawFx(4, 0, false); }
+new ResizeObserver(drawTopo).observe(hero);
 requestAnimationFrame(frame);
 
 /* ---------- cartão para compartilhar ---------- */
@@ -273,11 +326,11 @@ $('#shClose').onclick = () => dlg.close(); dlg.onclick = e => { if (e.target ===
   const rc = $('#road'), r2 = rc.getContext('2d'); const dashEl = $('.rack'); let near = false; let RW = 0, RH = 0, HZ = 0, RD = 0, Z0 = 1, city = null, dist = 0, push = 0, prevT = 0;
   const rnd = S.rng(1984), towers = Array.from({ length: 46 }, (_, i) => ({ x: i / 45 + (rnd() - .5) * .02, w: .014 + rnd() * .026, h: .16 + rnd() * .5 * (1 - Math.abs(i / 45 - .5) * .9), s: rnd() * 1e6 | 0 })), stars = Array.from({ length: 70 }, () => [rnd(), rnd() * .8, rnd()]);
   const roadSize = () => {
-    const d = Math.min(devicePixelRatio || 1, 2); RW = rc.clientWidth; RH = rc.clientHeight; if (!RW || !RH) return; const top = dashEl.offsetTop; HZ = top * .76; RD = top * .6; Z0 = RD / (RH - HZ); rc.width = RW * d; rc.height = RH * d; r2.setTransform(d, 0, 0, d, 0, 0);
+    const d = Math.min(devicePixelRatio || 1, 2); RW = rc.clientWidth; RH = rc.clientHeight; if (!RW || !RH) return; const top = dashEl.offsetTop || RH * (RH > RW ? .61 : .5); /* no celular o equipamento fica guardado até a tela cheia */ HZ = top * .76; RD = top * .6; Z0 = RD / (RH - HZ); rc.width = RW * d; rc.height = RH * d; r2.setTransform(d, 0, 0, d, 0, 0);
     city = el('canvas', { width: RW * d, height: RH * d }); const c = city.getContext('2d'); c.scale(d, d); const hz = HZ, sky = c.createLinearGradient(0, 0, 0, hz); sky.addColorStop(0, '#070103'); sky.addColorStop(.55, '#2a0510'); sky.addColorStop(1, '#c21a2c'); c.fillStyle = sky; c.fillRect(0, 0, RW, RH);
     for (const [x, y, v] of stars) { c.fillStyle = `rgba(255,225,215,${.15 + v * .5})`; c.fillRect(x * RW, y * hz * .7, 1.3, 1.3); }
     const glow = c.createRadialGradient(RW / 2, hz, 0, RW / 2, hz, RW * .42); glow.addColorStop(0, 'rgba(255,96,70,.75)'); glow.addColorStop(1, 'rgba(255,40,50,0)'); c.fillStyle = glow; c.fillRect(0, 0, RW, hz);
-    for (const b of towers) { const x = b.x * RW, w = Math.max(9, b.w * RW), th = b.h * hz * .8, q = S.rng(b.s); c.fillStyle = '#0b0205'; c.fillRect(x - w / 2, hz - th, w, th); for (let y = hz - th + 5; y < hz - 5; y += 6) for (let k = x - w / 2 + 3; k < x + w / 2 - 4; k += 5) if (q() > .66) { c.fillStyle = q() > .3 ? 'rgba(255,190,120,.62)' : 'rgba(255,70,80,.75)'; c.fillRect(k, y, 2, 2.6); } }
+    for (const b of towers) { const x = b.x * RW, w = Math.max(9, b.w * RW), th = b.h * hz * (dashEl.offsetTop || RW > RH ? .8 : .44), q = S.rng(b.s); c.fillStyle = '#0b0205'; c.fillRect(x - w / 2, hz - th, w, th); for (let y = hz - th + 5; y < hz - 5; y += 6) for (let k = x - w / 2 + 3; k < x + w / 2 - 4; k += 5) if (q() > .66) { c.fillStyle = q() > .3 ? 'rgba(255,190,120,.62)' : 'rgba(255,70,80,.75)'; c.fillRect(k, y, 2, 2.6); } }
     c.fillStyle = '#060103'; c.fillRect(0, hz, RW, RH - hz); road();
   };
   const road = () => {
@@ -391,19 +444,16 @@ new IntersectionObserver(e => $('#shareBtn').classList.toggle('top', e.at(-1).is
   new IntersectionObserver((e, o) => { if (!e.some(x => x.isIntersecting)) return; o.disconnect(); crt.classList.add('on'); mostra(); }, { rootMargin: '500px' }).observe($('#instagram'));
 })();
 /* contato: canais do config.js e formulário que abre o WhatsApp com o pedido pronto */
-{ const num = String(cfg.whatsapp || '').replace(/\D/g, ''), ig = (cfg.instagram || '').replace(/[^\w.]/g, ''), dev = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), ways = $('#ways'), f = $('#ask'), out = $('#askMsg');
-  const wa = t => `https://wa.me/${num}?text=${encodeURIComponent(t)}`, nice = n => n.replace(/^55(\d{2})(\d{3,5})(\d{4})$/, '$1 $2-$3');
-  const way = (name, text, href) => { const li = document.createElement('li'), s = document.createElement('span'), v = document.createElement(href ? 'a' : 'em'); s.textContent = name; v.textContent = text; if (href) { v.href = href; if (!href.startsWith('tel:')) { v.target = '_blank'; v.rel = 'noopener'; } } li.append(s, v); ways.append(li); return v; };
-  const tels = (cfg.telefones || []).filter(Boolean);
-  /* sem número no config.js: aviso só no computador de quem edita; no site publicado a linha some */
-  tels.forEach(t => { const d = t.replace(/\D/g, ''); way('Telefone', t, `tel:+${d.length > 11 ? d : '55' + d}`); });
-  if (num) way('WhatsApp', nice(num), wa('Olá, Sonnora! Quero falar sobre um show.')).insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>'); else if (dev) way('WhatsApp', 'Falta o número');
-  if (ig) way('Instagram', '@' + ig, `https://www.instagram.com/${ig}/`);
+{ const zap = String(cfg.whatsapp || '').replace(/\D/g, ''), num = zap.length > 11 ? zap : '', ig = (cfg.instagram || '').replace(/[^\w.]/g, ''), f = $('#ask'), out = $('#askMsg');
+  const wa = t => `https://wa.me/${num}?text=${encodeURIComponent(t)}`, OLA = 'Olá, Sonnora! Quero levar a banda para o meu evento.';
+  /* Contato do topo abre a conversa direto; sem número em config.js, continua levando ao formulário */
+  if (num) Object.assign($('.nav .pilula'), { href: wa(OLA), target: '_blank', rel: 'noopener' });
+  $('#ano').textContent = new Date().getFullYear();
   const d = new Date(); f.data.min = new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
   f.onsubmit = e => { e.preventDefault(); const v = k => f.elements[k].value.trim();
     if (!num) { out.textContent = ig ? `O WhatsApp ainda não está disponível. Escreva para @${ig} no Instagram.` : 'O WhatsApp ainda não está disponível.'; return; }
-    const text = ['Olá, Sonnora! Quero um orçamento.', `Nome: ${v('nome')}`, `Data: ${v('data') ? v('data').split('-').reverse().join('/') : 'a definir'}`, `Cidade: ${v('cidade')}`, `Evento: ${v('tipo')}`, v('msg') && `Mensagem: ${v('msg')}`].filter(Boolean).join('\n');
-    open(wa(text), '_blank', 'noopener'); out.textContent = 'Seu pedido está pronto no WhatsApp. Agora é só tocar em enviar por lá.'; };
+    const text = [OLA, `Nome: ${v('nome')}`, `Data: ${v('data') ? v('data').split('-').reverse().join('/') : 'a definir'}`, `Cidade: ${v('cidade')}`, `Evento: ${v('tipo')}`, v('msg') && `Mensagem: ${v('msg')}`].filter(Boolean).join('\n');
+    open(wa(text), '_blank', 'noopener'); out.textContent = ''; };
 }
 })();
 
@@ -425,7 +475,7 @@ new IntersectionObserver(e => $('#shareBtn').classList.toggle('top', e.at(-1).is
     });
     /* computador e tablet: todos os meses abertos; celular: abre só o mês do próximo show, ou o primeiro */
     const small = matchMedia('(max-width:760px)'), first = next ? next.mon : list[0].mon;
-    const lay = () => months.forEach((g, k) => { g.open = !small.matches || k === first; g.firstChild.tabIndex = small.matches ? 0 : -1; });
+    const lay = () => months.forEach((g, k) => { g.open = !small.matches || k === first || document.documentElement.classList.contains('cel'); g.firstChild.tabIndex = small.matches ? 0 : -1; });
     months.forEach(g => g.firstChild.addEventListener('click', e => { if (!small.matches) e.preventDefault(); }));
     small.addEventListener('change', lay); lay(); box.hidden = false;
   } }
@@ -499,7 +549,7 @@ new IntersectionObserver(e => $('#shareBtn').classList.toggle('top', e.at(-1).is
     box.classList.remove('espera'); if (!calm) troca = setTimeout(roda, 5200); };
   (window.SONNORA?.takes || []).forEach((src, i) => { const el = document.createElement('div'), v = /\.(mp4|webm)$/i.test(src), m = document.createElement(v ? 'video' : 'img'), x = { el, m, pronto: false }; el.className = 'filme take'; el.style.setProperty('--lado', i % 2 ? -1 : 1); if (v) { m.muted = m.loop = m.playsInline = true; m.preload = 'none'; m.poster = src.replace(/\.\w+$/, '.webp'); m.tabIndex = -1; m.setAttribute('aria-hidden', 'true'); } else { m.alt = ''; m.decoding = 'async'; }
     /* vídeo: a capa (mesmo nome, .webp) abre na hora; o arquivo só é pedido quando a seção chega perto */
-    const capa = v ? new Image() : m; capa.onload = capa.onerror = () => { if (x.pronto) return; x.pronto = true; if (vez < 0 || takes.filter(y => y.pronto).length === 2) { if (vez < 0) roda(); else { clearTimeout(troca); troca = setTimeout(roda, 3500); } } }; m.src = src; if (v) capa.src = m.poster; el.append(m); lay[0].el.before(el); takes.push(x); });
+    const capa = v ? new Image() : m; capa.onload = capa.onerror = () => { if (x.pronto) return; x.pronto = true; if (vez < 0 || takes.filter(y => y.pronto).length === 2) { if (vez < 0) roda(); else { clearTimeout(troca); troca = setTimeout(roda, 3500); } } }; m.src = v ? videoLeve(src) : src; if (v) { m.onerror = () => { if (/\.av1\.mp4/.test(m.src)) { videoLeve.nao = true; m.src = src; if (near && !show && !calm) m.play().catch(() => 0); } }; capa.src = m.poster; } el.append(m); lay[0].el.before(el); takes.push(x); });
   const fail = () => { dead = true; if (show) mode(false); front = next = null; lay.forEach(l => l.el.className = 'filme'); play.hidden = true; };
   /* conversa direto com o vídeo incorporado, sem baixar os scripts do YouTube: a primeira cena entra bem antes */
   const host = 'https://www.youtube-nocookie.com';

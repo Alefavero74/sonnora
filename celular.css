@@ -1,0 +1,186 @@
+/* Versão celular (classe "cel" no <html>). Nada daqui vale para computador e tablet */
+.cel.tela-cheia,.cel.tela-cheia body{overflow:hidden;overscroll-behavior:none}.cel.tela-cheia :is(.nav,.fab,.skip,.grain){display:none}
+/* convite para girar */
+.cel #synth{min-height:100svh;padding:110px var(--pad) 48px;justify-content:flex-start;gap:14px}.cel #synth .status,.cel #synth .dicas-bt,.cel .ensina{display:none}
+.cel #synth:not(.aberta) .rack{display:none}.cel #synth .convite{margin:0}
+.gira{margin:auto 0;display:grid;justify-items:center;gap:18px;padding:26px 20px 28px;text-align:center;border-radius:20px;background:#120609d9;box-shadow:inset 0 0 0 1px #ff435466,0 18px 50px #000a}
+.gira p{margin:0}.gira b{font:300 30px/1.15 var(--disp);color:var(--bone)}
+.gira{cursor:pointer}.gira .gira-ajuda{max-width:27ch;font:300 15px/1.45 var(--body);color:#e6cfc8;text-wrap:balance}.cel.deitado .gira-ajuda{display:none}
+.cel:not(.deitado) .de-lado,.cel.deitado .em-pe{display:none}
+.cel.deitado #synth{padding-top:72px;padding-bottom:24px}.cel.deitado .gira{grid-template-columns:auto 1fr auto;align-items:center;justify-items:start;gap:16px;padding:14px 20px;text-align:left}.cel.deitado .gira b{font-size:24px}
+
+/* Playground em tela cheia: abas em cima, uma parte por vez, transporte e viradas embaixo */
+.cel #synth.aberta{z-index:100}
+.cel #synth.aberta .rack{--d:clamp(62px,27dvh,112px);position:fixed;inset:0;z-index:1;width:auto;max-width:none;margin:0;padding:6px 10px max(6px,env(safe-area-inset-bottom));display:grid;grid-template:44px minmax(0,1fr) 48px/auto minmax(0,1fr) auto;gap:7px 8px;border-radius:0;box-shadow:none;background:radial-gradient(70% 90% at 50% 110%,#5e0b1c,transparent 75%),#0b0507;-webkit-backdrop-filter:none;backdrop-filter:none;touch-action:none}
+.cel #synth.aberta :is(.panels,.lower,.extra){display:contents}
+.cel #synth .abas{grid-area:1/1/2/-1;display:flex;gap:6px}.abas button{flex:1;min-width:0;border:0;border-radius:8px;font:400 16px/1 var(--disp);color:#d8c5c2;background:#1d1418;box-shadow:inset 0 0 0 1px #ffffff1c}
+.abas button[aria-pressed=true]{color:#fff;background:#46343b;box-shadow:inset 0 0 0 1px #ffffff47}
+/* conteúdo de cada aba */
+.cel #synth.aberta :is(.screen,.pn,.mix,.beat){grid-row:2;display:none;margin:0;min-width:0;min-height:0;height:auto}
+.cel #synth.aberta .rack[data-aba=filtro] .coral,.cel #synth.aberta .rack[data-aba=arpejo] .blue{display:grid;grid-column:1/-1}
+.cel #synth.aberta .rack[data-aba=geral]{grid-template-columns:auto minmax(0,1fr) auto}
+.cel #synth.aberta .rack[data-aba=geral] :is(.green,.violet){display:grid;grid-column:1/-1;width:calc(50% - 4px)}.cel #synth.aberta .rack[data-aba=geral] .violet{justify-self:end}
+.cel #synth.aberta .pn{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;align-items:center;align-content:center;padding:34px 8px 6px}.cel #synth.aberta .pn legend{top:8px;font-size:17px}
+.cel #synth.aberta .big{grid-row:auto}.cel #synth.aberta .big .dial{width:var(--d)}.cel #synth.aberta .rack[data-aba=geral]{--d:clamp(56px,24dvh,88px)}
+.cel #synth.aberta .knob{gap:7px}.cel #synth.aberta .knob .lb{font-size:14px}.cel #synth.aberta .dial output{font-size:15px}.cel #synth.aberta .rack[data-aba=geral] .dial output{font-size:14px}
+.cel #synth.aberta .seg{gap:6px}.cel #synth.aberta .seg button{min-height:44px;font-size:15px}
+/* batida */
+.cel #synth.aberta .rack[data-aba=batida] .beat{display:block;grid-column:1/-1}.cel #synth.aberta :is(.mix,.beat) legend{display:none}
+.cel #synth.aberta .stack{height:100%}.cel #synth.aberta .rack[data-aba=batida] #voices,.cel #synth.aberta .rack[data-aba=banda] #grid{display:none}
+.cel #synth.aberta #grid{height:100%;grid-auto-rows:minmax(0,1fr);gap:5px;padding:6px;touch-action:none}.cel #synth.aberta #grid .row{--vao4:3px;gap:4px;align-items:stretch;font-size:14px;grid-template-columns:38px var(--quatro) var(--vao4) var(--quatro) var(--vao4) var(--quatro) var(--vao4) var(--quatro)}.cel #synth.aberta #grid .row span{align-self:center}.cel #synth.aberta #grid .row button{height:auto;touch-action:none}
+/* banda: instrumentos à esquerda, melodia e timbre à direita */
+.cel #synth.aberta .rack[data-aba=banda] .mix{display:block;grid-column:1/-1;width:calc(46% - 4px)}.cel #synth.aberta .rack[data-aba=banda] .beat{display:block;grid-column:1/-1;width:calc(54% - 4px);justify-self:end}
+.cel #synth.aberta #layers{height:100%;padding:6px;gap:6px}.cel #synth.aberta .lay{gap:4px;min-height:0}.cel #synth.aberta #layers .pad{min-height:0;font-size:15px}
+.cel #synth.aberta .sw{position:relative;width:48px;height:28px;margin:8px 0}.cel #synth.aberta .sw:after{content:"";position:absolute;inset:-8px -6px;border:0;background:none;box-shadow:none}.cel #synth.aberta .sw[aria-pressed=true]:before{transform:translateX(20px)}
+.cel #synth.aberta #voices{height:100%;padding:6px;grid-template:minmax(0,1fr) minmax(0,1fr)/minmax(0,1fr);gap:8px}.cel #synth.aberta #voices>span{display:none}
+.cel #synth.aberta :is(#lines,#sounds){grid-template:repeat(2,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:6px}.cel #synth.aberta #voices button{min-height:0;font-size:15px}
+/* barra de baixo, sempre à mão */
+.cel #synth.aberta .main{grid-area:3/1;display:grid;grid-template:1fr/46px 64px 46px;gap:5px;padding:0;background:none;box-shadow:none}.cel #synth.aberta .main .play{min-height:0;padding:0}.cel #synth.aberta .main #prev{grid-area:1/1}.cel #synth.aberta .main #play{grid-area:1/2}.cel #synth.aberta .main #random{grid-area:1/3}
+.cel #synth.aberta .main #play i{border-width:9px 0 9px 15px}.cel #synth.aberta .main #play[aria-pressed=true] i{width:17px;height:18px;border-width:0 6px}
+.cel #synth.aberta .extra fieldset{grid-area:3/2;display:block}.cel #synth.aberta .extra legend{display:none}
+.cel #synth.aberta #viradas{height:100%;padding:0;gap:5px;grid-template-columns:repeat(5,minmax(0,1fr));background:none;box-shadow:none}.cel #synth.aberta #viradas button{--cor:#ff4354;grid-column:auto;min-height:0;padding:0 3px;justify-content:center;font-size:15px}.cel #synth.aberta #viradas i{display:none}
+.cel #synth.aberta #fim{--cor:#fff1e8;grid-area:3/3;margin:0;min-height:0;padding:0 12px;border:0;border-radius:6px;font:400 15px/1.1 var(--disp);color:#fff;display:flex;align-items:center;gap:6px;background:radial-gradient(90% 80% at 50% 0,#fff1e81f,transparent),linear-gradient(160deg,#2b2429,#151115 60%);box-shadow:inset 0 0 0 1px #fff1e84d}
+.cel #synth.aberta #xyhint{font-size:16px}
+@media(max-width:700px){.cel #synth.aberta #fim svg{display:none}.cel #synth.aberta #viradas button{font-size:14px}}
+
+/* ---------- fontes: o padrão da abertura em todas as seções. Título pesado, subtítulo fino e verde, texto regular ---------- */
+.cel{--t1:clamp(26px,7.7vw,32px)}
+.cel main h2{font:700 var(--t1)/1.06 var(--disp);letter-spacing:0;color:var(--bone)}
+.cel :is(.about .txt .big,.loja-frete){font:300 clamp(21px,6vw,24px)/1.2 var(--disp);letter-spacing:.004em;color:var(--verde);text-wrap:balance}
+.cel .half h3{font:300 clamp(28px,8.4vw,33px)/1.1 var(--disp)}
+.cel :is(.about .txt p:not(.big),.cinetela header p,.duo header p,.half p,.synth .convite,.contact .talk>p,.loja header p:not(.loja-frete),.disco .faixas h2+p,.plutao .faixas p){font:300 17px/1.5 var(--body);color:var(--bone)}
+
+/* a sala fica só no computador e no tablet */
+.cel #instagram,.cel a[href="#instagram"]{display:none!important}
+
+/* ---------- menu ---------- */
+.cel .nav{justify-content:space-between;padding:14px var(--pad)}.cel .nav>:is(nav,.pilula){display:none}.cel .nav .logo-topo img{width:44px}
+.hamb,.menu-x{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;color:#fff1e8;background:#14060b8c;box-shadow:inset 0 0 0 1px #ffffff2e}.hamb svg,.menu-x svg{width:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+/* o botão nunca some; só o vidro e o logo se recolhem quando a página para */
+.cel .nav.some{pointer-events:none;transform:none}.cel .nav.some .hamb{opacity:1;pointer-events:auto}
+#menuCel{width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:14px var(--pad) 28px;border:0;overflow:auto;color:var(--bone);background:radial-gradient(90% 46% at 50% 104%,#a5142fcc,#5e0b1c66 52%,transparent 82%),#0b0407}
+#menuCel[open]{display:flex;flex-direction:column}.cel:has(#menuCel[open]){overflow:hidden}
+.menu-topo{display:flex;align-items:flex-start;justify-content:space-between}.menu-topo img{display:block;width:104px;height:auto}
+#menuCel nav{display:grid;margin:auto 0;padding:14px 0}#menuCel nav a{display:flex;align-items:center;min-height:max(44px,min(52px,7.6dvh));font:200 26px/1.1 var(--disp);letter-spacing:.012em;color:inherit;text-decoration:none}#menuCel nav a[aria-current]{color:var(--verde)}#menuCel nav a:active{color:#fff}
+#menuCel .btn{min-height:56px;font-size:20px}
+.cel.deitado #menuCel nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}.cel.deitado #menuCel nav a{min-height:44px;font-size:21px}.cel.deitado .menu-topo img{width:72px}.cel.deitado #menuCel{padding-bottom:14px}.cel.deitado #menuCel nav{padding:4px 0}.cel.deitado #menuCel .btn{min-height:46px}
+@media(prefers-reduced-motion:no-preference){#menuCel[open]{animation:menu-abre .28s ease-out}@keyframes menu-abre{from{opacity:0;transform:translateY(-14px)}}}
+
+/* ---------- agenda: mural de cartaz, com tudo em uma tela; o toque abre a lista grande ---------- */
+.cel .dates{display:block;padding:0 var(--pad) 28px!important}
+.cel .dates header{width:auto;margin:0 0 14px}.cel .dates header h2{text-shadow:0 2px 18px #14040a}.cel .dates header p{margin-top:6px;font:300 20px/1.2 var(--disp);color:var(--verde)}
+.ag-mural{position:relative;z-index:1;margin:0;padding:0;list-style:none;columns:2;column-gap:18px;color:var(--bone);text-align:left}
+.m-data{display:grid;grid-template-columns:37px minmax(0,1fr);align-items:center;height:21px;break-inside:avoid;font:400 15px/1 var(--disp);white-space:nowrap}
+.m-data>:first-child{font-weight:300;color:#ffb3a4}.m-data.past{opacity:.6}.m-data.next,.m-data.next>:first-child{color:var(--verde)}
+.cel.deitado .ag-mural{columns:4}
+
+
+/* ---------- projeto autoral: apresentação e disco primeiro, clipes depois ---------- */
+.cel .disco{display:flex;flex-direction:column;align-items:stretch;gap:0;padding-top:44px}.cel .cena5{display:contents}
+.cel .sofa{order:0;margin-bottom:-34px}.cel .disco .faixas{order:1;position:relative;z-index:1}.cel .clipes{order:2;position:relative;inset:auto;margin:44px 0 0}
+
+/* ---------- tudo no eixo: títulos, subtítulos e apresentações ao centro. Texto longo, listas e formulário seguem à esquerda ---------- */
+@font-face{font-family:'Antonio';font-weight:200;font-display:block;src:url(assets/fontes/antonio.woff2) format('woff2')}
+.cel main h2,.cel :is(.about .txt .big,.cinetela header,.duo>header,.half>div,.synth .convite,.contact .talk>p,.loja>header,.dates header,.disco .faixas h2+p,.plutao .faixas p){text-align:center;text-wrap:balance}
+.cel main h2,.cel :is(.cinetela header p,.duo header p,.half p,.synth .convite,.contact .talk>p,.loja header p,.disco .faixas h2+p,.plutao .faixas p,.about .txt .big){max-width:none;margin-inline:auto}
+.cel :is(.cinetela header,.half>div) .btn,.cel .disco .faixas .btn{display:flex;width:fit-content;margin-inline:auto}
+.cel .cinetela .exp{justify-content:center}
+.cel:not(.deitado) .menu-topo{display:grid;grid-template-columns:48px 1fr 48px}.cel:not(.deitado) .menu-topo img{grid-column:2;justify-self:center}
+.cel .half>div{align-items:center;width:auto}.cel .half h3{align-self:stretch}.cel.deitado .half>div{width:46%}
+/* banda: as fotos abrem a seção, o texto vem depois */
+.cel .about .crew{order:-1}
+
+/* ---------- retratos: três em cima e dois embaixo, fechando um retângulo vertical ---------- */
+.cel:not(.deitado) .retratos{grid-template-columns:repeat(6,minmax(0,1fr));--borda:clamp(48px,17vw,84px);padding-block:0 56px}
+.cel:not(.deitado) .retratos img{grid-column:span 2;height:70vw;object-position:56% 0;-webkit-mask:linear-gradient(transparent,#000 var(--borda));mask:linear-gradient(transparent,#000 var(--borda))}
+.cel:not(.deitado) .retratos img:nth-of-type(n+4){grid-column:span 3;height:80vw;-webkit-mask:linear-gradient(0deg,transparent,#000 var(--borda));mask:linear-gradient(0deg,transparent,#000 var(--borda))}
+.cel:not(.deitado) .retratos img:nth-of-type(2){object-position:34% 30%}.cel:not(.deitado) .retratos img:nth-of-type(3){object-position:56% 20%}.cel:not(.deitado) .retratos img:nth-of-type(4){object-position:50% 12%}.cel:not(.deitado) .retratos img:nth-of-type(5){object-position:50% 22%}
+.cel:not(.deitado) .retratos .lapis{-webkit-mask:linear-gradient(transparent,#000 var(--borda),#000 calc(100% - var(--borda)),transparent);mask:linear-gradient(transparent,#000 var(--borda),#000 calc(100% - var(--borda)),transparent)}
+
+/* ---------- abertura em pé: teclado menor, quase inteiro, com as teclas à mostra acima do texto ---------- */
+.cel:not(.deitado) .hero{--u:min(.165vw,.062svh)}
+/* --cena põe o logo a 88px do topo; o texto entra logo abaixo das teclas e a seção termina com ele */
+.cel:not(.deitado) .hero{--cena:calc(88px - var(--u)*348 + 299.3*min(var(--u),.1093vw));height:auto;min-height:0}
+.cel:not(.deitado) .hero .scene{top:var(--cena)}
+.cel:not(.deitado) .hero .intro{position:relative;bottom:auto;margin-top:calc(var(--cena) + var(--u)*345 + 34.4vw - 6px);padding-bottom:20px}
+.cel:not(.deitado) .hero .cut{inset:auto;left:calc(var(--u)*1240 - 58vw);top:calc(var(--u)*345 - 20.6vw);width:112vw;height:62.6vw;max-width:none;-webkit-mask:linear-gradient(#000 86%,transparent);mask:linear-gradient(#000 86%,transparent)}
+.cel:not(.deitado) .hero .scene:not(.front) .photo{-webkit-mask:linear-gradient(transparent,#000 22%,#000 42%,transparent 60%);mask:linear-gradient(transparent,#000 22%,#000 42%,transparent 60%)}
+.cel:not(.deitado) .hero:after{background:linear-gradient(0deg,#080204 28%,#080204b0 33%,transparent 38%)}
+.cel:not(.deitado) .hero .intro{left:0;right:auto;margin-inline:8.6vw;width:auto;max-width:none;padding-inline:0}.cel:not(.deitado) .hero h1{font-size:min(8.7vw,7.4svh)}
+/* fotos da banda logo abaixo da abertura; pelo menu, a seção para com folga para a barra */
+.cel .about{padding-block:40px 32px;scroll-margin-top:42px}
+.cel:not(.deitado) .hero .marca{margin-bottom:12px}.cel:not(.deitado) .hero .say{margin-top:16px}.cel:not(.deitado) .hero .say .lead1{margin-bottom:8px}
+.cel #banda h2{font-size:min(6.9vw,32px);white-space:nowrap}.cel #banda h2 br{display:inline}
+/* subtítulos verdes: traço bem fino e letra mais alta */
+@font-face{font-family:'Antonio';font-weight:100;font-display:block;src:url(assets/fontes/antonio.woff2) format('woff2')}
+.cel :is(.about .txt .big,.loja-frete){font-weight:100;font-size:min(5.5vw,28px);line-height:1.15;letter-spacing:0}
+.cel .about .txt .big{white-space:nowrap}
+
+/* ---------- telão em pé, no estilo do computador: o vídeo cobre o fundo e escurece embaixo, com logo, título, texto e botão à esquerda, por cima.
+   Tocando, o texto sai, o vídeo aparece inteiro e os controles ficam logo abaixo dele ---------- */
+.cel:not(.deitado) #telao:not(:fullscreen,.cheia){grid-template:auto/minmax(0,1fr);align-items:end;padding-block:66vw 88px}
+.cel:not(.deitado) #telao:not(:fullscreen,.cheia) .fundo{--w:calc(100cqh*16/9);--meio:50%;inset:0 0 auto;height:112vw}
+.cel:not(.deitado) #telao:not(:fullscreen,.cheia) .fundo::after{background:linear-gradient(transparent 32%,#080204a6 58%,#080204e6 80%,#080204)}
+.cel:not(.deitado) #telao:not(:fullscreen,.cheia)>header{gap:14px;text-align:left}
+.cel:not(.deitado) #telao:not(:fullscreen,.cheia)>header :is(h2,p){margin:0;max-width:none;text-align:left;text-wrap:pretty}
+.cel:not(.deitado) #telao:not(:fullscreen,.cheia)>header p{margin-bottom:20px}
+.cel:not(.deitado) #telao:not(:fullscreen,.cheia)>header .btn{margin:0}
+.cel:not(.deitado) #telao:not(:fullscreen,.cheia) .exp{justify-content:flex-start;gap:10px;font-size:min(8.7vw,36px);margin-bottom:14px}.cel:not(.deitado) #telao:not(:fullscreen,.cheia) .exp img{width:min(17.4vw,73px);height:auto}
+.cel:not(.deitado) #telao.tocando:not(:fullscreen,.cheia) .fundo{--w:100cqw}.cel:not(.deitado) #telao.tocando:not(:fullscreen,.cheia) .fundo::after{opacity:0}
+.cel:not(.deitado) #telao:not(:fullscreen,.cheia) .tl{top:calc(84.2vw + 12px);bottom:auto;width:calc(100% - 2*var(--pad))}
+.cel:not(.deitado) #telao.pronto:not(:fullscreen,.cheia) .tl{opacity:1;pointer-events:auto}
+.cel:not(.deitado) #telao{scroll-margin-top:52px}
+/* tributos: sem título de seção, os dois shows entram direto */
+.cel .duo>header{display:none}.cel .duo{padding-top:0;scroll-margin-top:60px}
+.cel .duo .halves .half>div{align-items:flex-start;text-align:left;text-wrap:pretty}.cel .duo .halves .half p{margin-inline:0;text-align:left;text-wrap:pretty}.cel .duo .halves .half>div .btn{display:none}
+/* Depeche Mode: título e texto sobre a base da foto */
+.cel:not(.deitado) .duo .halves .half.dm{display:block;padding:0}
+.cel:not(.deitado) .duo .halves .half.dm img{width:100%;height:112vw;margin:0;object-fit:cover;object-position:30% 50%;-webkit-mask:linear-gradient(transparent,#000 16%);mask:linear-gradient(transparent,#000 16%)}
+.cel:not(.deitado) .duo .halves .half.dm:after{content:"";position:absolute;z-index:1;inset:46% 0 0;pointer-events:none;background:linear-gradient(transparent,#160206c7 48%,#160206f2)}
+.cel:not(.deitado) .duo .halves .half.dm>div{position:absolute;z-index:2;inset:auto var(--pad) 24px;width:auto;display:block}
+.cel:not(.deitado) .duo .halves .half.dm p{max-width:13em;margin:8px 0 0;text-wrap:balance}
+/* agenda: a foto inteira primeiro; título e datas depois. Pelo menu, a página para já no título */
+.cel .dates .roda{position:static;width:100vw;height:auto;max-height:none;aspect-ratio:938/1677;margin:0 calc(var(--pad)*-1) 22px;object-fit:cover;object-position:50% 50%;opacity:1;-webkit-mask:linear-gradient(transparent,#000 7%,#000 93%,transparent);mask:linear-gradient(transparent,#000 7%,#000 93%,transparent)}
+.cel:not(.deitado) .dates .roda{margin-bottom:-41vw;-webkit-mask:linear-gradient(transparent,#000 7%,#000 67%,#0007 79%,#0003 89%,transparent);mask:linear-gradient(transparent,#000 7%,#000 67%,#0007 79%,#0003 89%,transparent)}
+.cel:not(.deitado) .dates>:not(.roda){position:relative;z-index:1}
+.cel:not(.deitado) #agenda{scroll-margin-top:calc(-137.8vw + 66px)}
+.cel.deitado .dates .roda{height:96dvh;aspect-ratio:auto;object-fit:contain}.cel.deitado #agenda{scroll-margin-top:calc(-96dvh + 60px)}
+/* Playground em pé: texto no céu, cidade abaixo dele, cartão embaixo */
+.cel:not(.deitado) #synth{padding-top:34px;padding-bottom:clamp(84px,14svh,118px);scroll-margin-top:34px}
+.cel:not(.deitado) #synth .gira{margin:auto 0 0;gap:12px;padding:18px 20px 20px}
+.cel .contact{padding-top:60px;scroll-margin-top:18px}
+.cel .contact{row-gap:0}.cel .contact .talk>p{margin-block:12px 20px}
+.cel .contact{padding-bottom:44px}
+.cel .disco{padding-bottom:44px}.cel .plutao{padding-top:44px;row-gap:24px;scroll-margin-top:30px}
+.cel #plutao h2{line-height:1.34}
+/* Plutão: janelas menores, uma no centro, com setas */
+.reels-cx{position:relative;min-width:0}.reels-cx .seta{display:none}
+.cel:not(.deitado) .reels-cx{margin-inline:calc(var(--pad)*-1)}
+.cel:not(.deitado) .reels{position:relative;grid-template-columns:repeat(3,52vw);gap:16px;margin:0;padding:0 24vw 26px;scroll-padding:0}
+.cel:not(.deitado) .reels li{scroll-snap-align:center;scroll-snap-stop:always;transition:opacity .3s}.cel:not(.deitado) .reels li:not(.atual){opacity:.45}
+.cel:not(.deitado) .reels-cx .seta{position:absolute;z-index:3;top:calc(46.2vw - 16px);display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;color:#fff1e8;background:#14060bd9;box-shadow:inset 0 0 0 1px #ffffff4d;transition:opacity .3s}
+.reels-cx .seta-ant{left:calc(12vw - 28px)}.reels-cx .seta-seg{right:calc(12vw - 28px)}.reels-cx .seta[aria-disabled=true]{opacity:.3}
+.reels-cx .seta svg{width:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.cel #telao header h2{font-size:min(6.8vw,29px);line-height:1.14}
+.cel.deitado #telao header,.cel.deitado #telao header :is(h2,p){text-align:left;margin-inline:0}.cel.deitado #telao header .exp{justify-content:flex-start}.cel.deitado #telao header .btn{margin-inline:0}
+/* Batida e Banda: a tela de toque do computador vira um pad à esquerda */
+.cel #synth.aberta .rack:is([data-aba=batida],[data-aba=banda]){--pd:clamp(132px,24vw,196px);--resto:calc(100% - var(--pd) - 9px)}
+.cel #synth.aberta .rack:is([data-aba=batida],[data-aba=banda]) .screen{display:block;grid-column:1/-1;justify-self:start;width:var(--pd)}
+.cel #synth.aberta .rack[data-aba=batida] .beat{justify-self:end;width:var(--resto)}
+.cel #synth.aberta .rack[data-aba=batida] #grid .row{grid-template-columns:34px var(--quatro) var(--vao4) var(--quatro) var(--vao4) var(--quatro) var(--vao4) var(--quatro);gap:3px}
+.cel #synth.aberta .rack[data-aba=banda] .mix{margin-left:calc(var(--pd) + 9px);width:calc(var(--resto)*.47 - 4px)}
+.cel #synth.aberta .rack[data-aba=banda] .beat{width:calc(var(--resto)*.53 - 4px)}
+.cel #synth.aberta .rack[data-aba=banda] #layers{gap:4px;padding:5px}.cel #synth.aberta .rack[data-aba=banda] #layers .pad{font-size:14px}
+.cel #synth.aberta .rack[data-aba=banda] .sw{width:40px;height:26px}.cel #synth.aberta .rack[data-aba=banda] .sw[aria-pressed=true]:before{transform:translateX(14px)}
+.cel #synth.aberta .rack:is([data-aba=batida],[data-aba=banda]) #xyhint{inset:auto 0 0;margin:0;padding:22px 10px 9px;font-size:14px;line-height:1.3;text-align:center;text-wrap:balance;background:linear-gradient(transparent,#0b0205e6 38%)}
+.cel #synth.aberta .rack:is([data-aba=batida],[data-aba=banda]) .screen:after{background:none;box-shadow:inset 0 0 18px #0009}
+/* convite do Playground: o celular gira e acende com o synth na tela. A imagem é uma captura da aba Band */
+.gira-cel{display:block;width:min(64vw,264px);padding:6px;border-radius:20px;background:#0a0b0d;box-shadow:0 0 0 1.5px #fff1e8b3,0 14px 40px #ff2f4a40}
+.gira-cel img{display:block;width:100%;height:auto;border-radius:14px}
+.cel.deitado .gira-cel{width:150px;padding:4px;border-radius:13px}.cel.deitado .gira-cel img{border-radius:9px}
+@media(prefers-reduced-motion:no-preference){.cel:not(.deitado) .gira-cel{animation:gira-cel 5s cubic-bezier(.6,0,.2,1) infinite}.cel:not(.deitado) .gira-cel img{animation:gira-tela 5s ease-in-out infinite}
+@keyframes gira-cel{0%,14%{transform:rotate(90deg) scale(.5)}24%{transform:rotate(45deg) scale(.6)}34%,90%{transform:none}95%{transform:rotate(45deg) scale(.6)}100%{transform:rotate(90deg) scale(.5)}}@keyframes gira-tela{0%,24%{opacity:.12}40%,86%{opacity:1}100%{opacity:.12}}}
+/* do Plutão ao logo do rodapé: os mesmos 88px das outras seções */
+.cel .plutao{padding-bottom:20px}.cel body>footer{padding-top:42px}
+/* sem botão de compartilhar no celular */
+.cel .fab{display:none}

@@ -36,7 +36,7 @@
     const S = imgs.map(im => ({ im, q: 0, on: false, c: [.5, .5], m: [.5, .5], g: [.5, .5], tx: null }));
     const load = (s, i) => { const t = new Image(); t.onload = () => { const x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, t); for (const [a, b] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, a, b); s.tx = x; s.q = s.q || .001; /* primeiro quadro invisível, para o efeito já estar pronto quando o mouse chegar */ wake(); }; t.src = `assets/traco-${i + 1}.webp?v=1`; };
     const near = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { near.disconnect(); S.forEach(load); } }, { rootMargin: '600px' }); near.observe(sec);
-    let run = false, last = 0, dpr = 1; const size = () => { const a = imgs[0], b = imgs[4]; dpr = Math.min(1.5, devicePixelRatio || 1); const w = b.offsetLeft + b.offsetWidth, h = a.offsetHeight; cv.style.top = a.offsetTop + 'px'; cv.style.height = h + 'px'; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); wake(); };
+    let run = false, last = 0, dpr = 1; const size = () => { const a = imgs[0], b = imgs[4]; dpr = Math.min(1.5, devicePixelRatio || 1); const w = b.offsetLeft + b.offsetWidth, h = b.offsetTop + b.offsetHeight - a.offsetTop; cv.style.top = a.offsetTop + 'px'; cv.style.height = h + 'px'; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); wake(); };
     const draw = now => {
       /* desenho já aberto: 24 quadros por segundo bastam, como na animação quadro a quadro */
       if (now - last < 40 && S.every(s => s.on ? s.q === 1 : !s.q)) return requestAnimationFrame(draw);
@@ -45,8 +45,8 @@
       for (const s of S) {
         s.q = calm ? +(s.on && !!s.tx) : Math.max(0, Math.min(1, s.q + (s.on && s.tx ? dt / 1.1 : -dt / .8))); if (s.on || s.q > 0) busy = true; if (!s.q || !s.tx) continue;
         for (const a of [0, 1]) s.g[a] += (s.m[a] - s.g[a]) * .09;
-        const im = s.im, [x0, x1] = box(im), w = x1 - x0, h = cv.height, iw = im.naturalWidth || 500, ih = im.naturalHeight || 860, f = Math.max(w / iw, h / ih), kx = w / (iw * f), ky = h / (ih * f), [ox, oy] = getComputedStyle(im).objectPosition.split(' ').map(a => parseFloat(a) / 100);
-        gl.viewport(x0, 0, w, h); gl.scissor(x0, 0, w, h); gl.bindTexture(gl.TEXTURE_2D, s.tx);
+        const im = s.im, [x0, x1] = box(im), w = x1 - x0, y0 = Math.round((im.offsetTop - imgs[0].offsetTop) * dpr), h = Math.min(cv.height - y0, Math.round(im.offsetHeight * dpr)), yb = cv.height - y0 - h, iw = im.naturalWidth || 500, ih = im.naturalHeight || 860, f = Math.max(w / iw, h / ih), kx = w / (iw * f), ky = h / (ih * f), [ox, oy] = getComputedStyle(im).objectPosition.split(' ').map(a => parseFloat(a) / 100);
+        gl.viewport(x0, yb, w, h); gl.scissor(x0, yb, w, h); gl.bindTexture(gl.TEXTURE_2D, s.tx);
         gl.uniform2f(U.z, w, h); gl.uniform2f(U.k, kx, ky); gl.uniform2f(U.o, (1 - kx) * ox, (1 - ky) * oy); gl.uniform2f(U.c, ...s.c); gl.uniform2f(U.m, ...(calm ? [.5, .5] : s.g));
         gl.uniform1f(U.s, calm ? 0 : Math.floor(T * 12) / 12); gl.uniform1f(U.q, 1 - (1 - s.q) ** 2); gl.uniform1f(U.n, calm ? 1 : 1 + st % 6); gl.uniform1f(U.d, dpr * Math.max(.6, Math.min(1.3, w / dpr / 370))); gl.drawArrays(gl.TRIANGLES, 0, 3);
       }

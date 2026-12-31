@@ -21,7 +21,7 @@ const on = { drums: true, bass: true, chords: true, arp: true, lead: true };
 const s = t => [...t].map(c => c === 'x');
 const beat = { Kick: s('x.....x.x.......'), Snare: s('....x.......x...'), Hat: s('x.x.x.xxx.x.x.x.'), Tom: s('..............x.') };
 // faixa original, synth pop sombrio em Ré menor: verso e refrão com harmonias próprias
-let MOOD = 'dark';
+let MOOD = 'dark', TONICA = [50, 0, 3, 7]; /* acorde de casa: é nele que a música termina */
 let VERSE = [[50, 0, 3, 7], [50, 0, 3, 7], [50, 0, 3, 7], [48, 0, 4, 7], [50, 0, 3, 7], [50, 0, 3, 7], [46, 0, 4, 7], [48, 0, 4, 7]];
 let CHORUS = [[46, 0, 4, 7], [41, 0, 4, 7], [48, 0, 4, 7], [50, 0, 3, 7], [46, 0, 4, 7], [41, 0, 4, 7], [43, 0, 3, 7], [45, 0, 7, 12]];
 let LEAD = [[[0, 74, 4], [4, 77, 2], [6, 74, 6], [12, 72, 4]], [[0, 72, 6], [6, 69, 8]], [[0, 67, 4], [4, 72, 2], [6, 76, 6], [12, 74, 4]], [[0, 74, 12]], [[0, 74, 4], [4, 77, 2], [6, 79, 2], [8, 77, 8]], [[0, 77, 4], [4, 76, 2], [6, 72, 8]], [[0, 70, 4], [4, 74, 2], [6, 79, 6], [12, 77, 4]], [[0, 76, 10], [12, 69, 4]]];
@@ -154,10 +154,35 @@ function metal(t) { for (const [f, v] of [[523, .07], [811, .06], [1370, .05], [
 function bell(m, t, vol) { const c = A.createOscillator(), k = A.createOscillator(), kg = A.createGain(), v = A.createGain(), f = mtof(m + P.tom); c.frequency.value = f; k.frequency.value = f * 3.5; kg.gain.setValueAtTime(f * (1 + P.bright * 4), t); kg.gain.setTargetAtTime(0, t, .25); v.gain.setValueAtTime(vol, t); v.gain.setTargetAtTime(0, t, .45); k.connect(kg).connect(c.frequency); c.connect(v).connect(L.lead); c.start(t); k.start(t); c.stop(t + 2.6); k.stop(t + 2.6); c.onended = () => v.disconnect(); }
 const HIT = {
   Kick: t => { thump(t, 150, 52, .045, .95, .065); nz(t, .002, 'highpass', 3000, .16, .004); },
-  Snare: t => { nz(t, .15, 'bandpass', 1700, .72, .012); nz(t, .12, 'highpass', 4200, .2, .012); thump(t, 235, 165, .05, .5, .05); },
+  Snare: (t, st, v = 1) => { nz(t, .15 * Math.min(1, v + .2), 'bandpass', 1700, .72 * v, .012); nz(t, .12, 'highpass', 4200, .2 * v, .012); thump(t, 235, 165, .05, .5 * v, .05); },
   Hat: t => nz(t, .006, 'highpass', 8800, .15, .016),
-  Tom: (t, st) => thump(t, 330 - st * 8, 85, .24, .6, .11)
+  Tom: (t, st) => thump(t, 330 - st * 8, 85, .24, .6, .11),
+  Clap: t => { for (const x of [0, .011, .023]) nz(t + x, .004, 'bandpass', 1250, .6, .006); nz(t + .034, .05, 'bandpass', 1350, .55, .05); },
+  Eletro: (t, f) => { thump(t, f, f * .2, .26, .62, .12); nz(t, .004, 'highpass', 2600, .22, .008); }
 };
+/* viradas: [passo, peça, afinação, força]. A primeira metade segura o ritmo; a segunda é a virada em si */
+const L_ = (peca, passos, a, v) => passos.map(x => [x, peca, a, v]);
+const VIRADAS = [
+  { nome: 'Toms', b: [1, 1, .8, .8, .55, .55, .3, .3], n: [...L_('Kick', [0, 8, 12]), ...L_('Hat', [0, 2, 4, 6]), ...L_('Snare', [4]), ...[8, 9, 10, 11, 12, 13, 14, 15].map(x => [x, 'Tom', (x - 8 >> 1) * 6.7])] },
+  { nome: 'Auto', b: [.25, .3, .38, .48, .6, .72, .86, 1], n: [...L_('Kick', [0]), ...L_('Hat', [0, 2, 4, 6]), ...L_('Snare', [4]), ...[8, 9, 10, 11, 12, 13, 14, 14.5, 15, 15.5].map((x, i) => [x, 'Snare', 0, .3 + i * .08])] },
+  { nome: 'Claps', b: [1, 0, 1, 0, 1, 1, 1, 0], n: [...L_('Kick', [0, 8, 12]), ...L_('Hat', [0, 2, 4, 6]), ...L_('Clap', [4, 8, 10, 12, 13, 14])] },
+  { nome: 'Electro', b: [1, 0, .8, .7, 0, .55, .42, .3], n: [...L_('Kick', [0, 8]), ...L_('Hat', [0, 2, 4, 6]), ...L_('Snare', [4]), [8, 'Eletro', 640], [10, 'Eletro', 500], [11, 'Eletro', 420], [13, 'Eletro', 320], [14, 'Eletro', 240], [15, 'Eletro', 175]] },
+  { nome: 'Shuffle', b: [.4, 1, .55, .4, 1, .55, 1, 1], n: [...L_('Kick', [0, 3, 6, 10, 13]), ...L_('Snare', [4, 7, 9, 12, 14, 15]), ...L_('Hat', [2, 5, 8, 11])] }
+];
+const NA_GRADE = { Clap: 'Snare', Eletro: 'Tom' };
+let pede = -1, vira = null, acaba = 0, fimT = 0; /* virada pedida, virada tocando, pedido de final */
+function peca(v, st, t, d) { return VIRADAS[v].n.filter(x => Math.floor(x[0]) === st).map(([x, k, a, f]) => { HIT[k](t + (x - st) * d, a, f); return NA_GRADE[k] || k; }); }
+/* final: bumbo, prato e o acorde de casa soando até sumir */
+function encerra(t, d) {
+  crash(t); nz(t, .02, 'highpass', 4200, .16, .9); HIT.Kick(t); HIT.Tom(t, 24); clearInterval(timer);
+  const [r, ...n] = TONICA, base = r < 45 ? r + 12 : r, l = d * 24;
+  play('bass', r - 12, t, l, { out: L.bass, vol: .34, type: 'sawtooth', cut: 260 + P.bright * 400, env: 1.5, q: 3, fall: .4, sus: .7, det: 8, att: .004, rel: 1.2 });
+  for (const i of [...n, 12]) play('chords', base + 12 + i, t, l, { out: L.chords, vol: .085, type: 'sawtooth', cut: 1500 + P.bright * 2600, env: .8, fall: .7, sus: .7, det: 9, att: .01, rel: 1.6 });
+  play('lead', base + 24, t, l, { out: L.lead, vol: .13, type: 'square', cut: 1800, env: .5, fall: .5, sus: .7, det: 7, att: .02, rel: 1.6, vib: 9 });
+  const g = N.fade.gain; g.cancelScheduledValues(t); g.setValueAtTime(1, t); g.setValueAtTime(1, t + d * 14); g.linearRampToValueAtTime(0, t + d * 34);
+  queue.push({ t, st: 0, k: true, hit: true, bat: ['Kick', 'Tom'], vir: -1, fim: true });
+  fimT = setTimeout(() => { S.stop(); S.onfim(); }, (t - A.currentTime + d * 35) * 1000);
+}
 
 function arpNote(t, chord) {
   const o = []; for (let k = 0; k < P.arpOct; k++) for (const i of chord.slice(1)) o.push((chord[0] < 45 ? chord[0] + 12 : chord[0]) + 12 + i + 12 * k);
@@ -172,11 +197,14 @@ function sched() {
   while (nextT < A.currentTime + .13) {
     const d = six(), st = step % 16, pos = songBar(step >> 4), si = FORM.findIndex(f => pos < f[0]), sec = FORM[si][1], first = si ? FORM[si - 1][0] : 0, bar = (pos - first) % 8, ch = (sec.ref ? CHORUS : VERSE)[bar], dark = MOOD === 'dark', sw = st % 2 ? (P.swing - .5) * 2 * d : 0, t = nextT + sw;
     const live = k => S.edited || !sec.bat || sec.bat.includes(k), start = st === 0 && pos === first, fill = pos === FORM[si][0] - 1 && si > 0;
-    queue.push({ t, st, k: !!(beat.Kick[st] && live('Kick') && on.drums) && !fileBuf, hit: start && !!sec.ref && on.drums && !fileBuf });
-    for (const k in beat) if (beat[k][st] && live(k)) HIT[k](t, st);
+    if (st === 0 && vira) { const f = vira.fim; vira = null; if (f) return encerra(t, d); crash(t); }
+    if (!vira && st <= 10) { if (acaba && !fileBuf) vira = { v: 0, fim: true }; else if (pede >= 0) { vira = { v: pede }; pede = -1; } } /* perto do fim do compasso, espera o próximo */
+    const tocou = vira && on.drums ? peca(vira.v, st, t, d) : [];
+    queue.push({ t, st, vir: vira ? vira.v : -1, k: (vira ? tocou.includes('Kick') : !!(beat.Kick[st] && live('Kick') && on.drums)) && !fileBuf, hit: start && !!sec.ref && on.drums && !fileBuf, bat: vira ? tocou : on.drums ? Object.keys(beat).filter(k => beat[k][st] && live(k)) : [] });
+    if (!vira) for (const k in beat) if (beat[k][st] && live(k)) HIT[k](t, st);
     if (start && sec.ref) crash(t);
-    if (dark && st === 12 && bar % 2 && live('Snare')) metal(t);
-    if (fill && (st === 10 || st === 13 || st === 14)) HIT.Tom(t, (st - 10) * 4);
+    if (!vira && dark && st === 12 && bar % 2 && live('Snare')) metal(t);
+    if (!vira && fill && (st === 10 || st === 13 || st === 14)) HIT.Tom(t, (st - 10) * 4);
     const base = ch[0] < 45 ? ch[0] + 12 : ch[0], notes = [...ch.slice(1), 12 + ch[1]].sort((a, b) => a - b);
     // baixo sequenciado: filtro fechando rápido, uma nota por vez
     const bl = LINES.bass[sel.bass[0]], bn = (bl ? bl.n : BASS)[st];
@@ -203,6 +231,9 @@ function sched() {
 function layerGains() { if (!A) return; for (const [k] of LAYERS) set(L[k].gain, on[k] && (!fileBuf || S.touched[k]) ? 1 : 0); }
 function startFile() { if (!fileBuf) return; const t = nextT; fileSrc = A.createBufferSource(); fileSrc.buffer = fileBuf; fileSrc.loop = true; fileSrc.loopStart = SONNORA.musicaInicio || 0; tempo(); fileSrc.connect(N.file); fileSrc.start(t, SONNORA.musicaInicio || 0); }
 
+/* a música de abertura, guardada para o botão de voltar */
+const ABRE = { TONICA, VERSE, CHORUS, LEAD, BASS, RIFF, beat: Object.fromEntries(Object.entries(beat).map(([k, v]) => [k, v.slice()])) };
+let volta = 0; /* passo em que a pausa parou */
 const S = window.Synth = {
   LINES, SOUNDS, sel,
   // desenho de cada linha para a tela: [passo, duração, altura de 0 a 1]
@@ -222,15 +253,27 @@ const S = window.Synth = {
   set(k, v) { P[k] = v; apply(k); },
   /* volume da troca de música: sobe devagar no começo da nova (up) e desce antes de a atual parar */
   fade(up, sec) { if (!N.fade) return; const p = N.fade.gain, t = A.currentTime, v = p.value; p.cancelScheduledValues(t); p.setValueAtTime(up ? 0 : v, t); if (up) p.linearRampToValueAtTime(.25, t + sec * .4); p.linearRampToValueAtTime(up ? 1 : 0, t + sec); },
-  async play(rise = 0) { await boot(); await A.resume(); if (playing) return; if (rise) S.fade(true, rise); else { N.fade.gain.cancelScheduledValues(0); N.fade.gain.value = 1; } playing = true; step = S.from * 16 || 0; arpPos = arpI = 0; queue.length = 0; nextT = A.currentTime + .08; layerGains(); startFile(); timer = setInterval(sched, 25); sched(); },
-  stop() { playing = false; clearInterval(timer); if (fileSrc) { fileSrc.stop(); fileSrc = null; } queue.length = 0; },
+  async play(rise = 0) { await boot(); await A.resume(); if (playing) return; if (rise) S.fade(true, rise); else { N.fade.gain.cancelScheduledValues(0); N.fade.gain.value = 1; } playing = true; step = volta || S.from * 16 || 0; volta = 0; arpPos = step; arpI = 0; queue.length = 0; nextT = A.currentTime + .08; layerGains(); startFile(); timer = setInterval(sched, 25); sched(); },
+  /* uma batida só, para ouvir a peça ao acender um passo com a música parada */
+  async toca(k, st) { await boot(); await A.resume(); if (playing) return; N.fade.gain.cancelScheduledValues(0); N.fade.gain.value = 1; layerGains(); HIT[k](A.currentTime + .01, st); },
+  VIRADAS, onfim() { },
+  get pedida() { return pede; }, get acabando() { return !!acaba; },
+  /* com a música tocando, a virada entra na hora (ou no próximo compasso, se este já está no fim); parada, toca sozinha e devolve quanto dura cada passo */
+  async virada(v) { if (playing) { if (!acaba) pede = v; return 0; } await boot(); await A.resume(); N.fade.gain.cancelScheduledValues(0); N.fade.gain.value = 1; layerGains(); const d = six(), t = A.currentTime + .03; for (let st = 8; st < 16; st++) peca(v, st, t + (st - 8) * d, d); crash(t + 8 * d); HIT.Kick(t + 8 * d); return d; },
+  finaliza() { if (!playing || acaba) return; acaba = 1; pede = -1; if (vira) vira.fim = true; if (fileBuf) { S.fade(false, 3); fimT = setTimeout(() => { S.stop(); S.onfim(); }, 3100); } },
+  /* pausa: o som some rápido e o play continua do mesmo ponto */
+  pausa() { const p = acaba ? 0 : step; S.stop(); S.fade(false, .15); volta = p; },
+  stop() { volta = 0; clearTimeout(fimT); pede = -1; vira = null; acaba = 0; playing = false; clearInterval(timer); if (fileSrc) { fileSrc.stop(); fileSrc = null; } queue.length = 0; },
   layer(k) { if (fileBuf && !S.touched[k]) { S.touched[k] = true; on[k] = true; } else on[k] = !on[k]; layerGains(); },
   // compõe uma canção nova, alternando clima sombrio (menor) e luminoso (maior)
   compose(seed) {
+    volta = 0;
+    if (!seed) { MOOD = 'dark'; ({ TONICA, VERSE, CHORUS, LEAD, BASS, RIFF } = ABRE); for (const k in beat) beat[k] = ABRE.beat[k].slice(); S.edited = false; S.from = 0; for (const k in sel) sel[k] = [0, 0]; return 'D minor'; }
     const r = S.rng(seed), any = a => a[r() * a.length | 0], key = r() * 12 | 0, _ = null;
     MOOD = seed & 1 ? 'dark' : 'bright'; const dark = MOOD === 'dark', SC = dark ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11];
     const Q = { i: [0, 0, 3, 7], III: [3, 0, 4, 7], iv: [5, 0, 3, 7], IVm: [5, 0, 4, 7], v: [7, 0, 3, 7], V5: [7, 0, 7, 12], VI: [8, 0, 4, 7], VII: [10, 0, 4, 7], I: [0, 0, 4, 7], ii: [2, 0, 3, 7], iii: [4, 0, 3, 7], IV: [5, 0, 4, 7], V: [7, 0, 4, 7], vi: [9, 0, 3, 7] };
     const prog = txt => txt.split(' ').map(n => { let b = 36 + key + Q[n][0]; while (b > 50) b -= 12; while (b < 39) b += 12; return [b, ...Q[n].slice(1)]; });
+    TONICA = prog(dark ? 'i' : 'I')[0];
     VERSE = prog(any(dark ? ['i i i VII i i VI VII', 'i i III VII i i III IVm', 'i VII i VII VI VI VII VII', 'i i iv iv i i VI v'] : ['I I IV V I I IV V', 'I vi IV V I vi ii V', 'vi vi IV IV I I V V', 'I iii IV IV I iii ii V']));
     CHORUS = prog(any(dark ? ['VI III VII i VI III iv V5', 'i VI III VII i VI iv VII', 'VI VII i III VI VII i i', 'iv VI i VII iv VI III VII'] : ['IV V iii vi IV V I I', 'I V vi IV I V IV V', 'vi IV I V vi IV ii V', 'IV I V vi IV I ii V']));
     BASS = any(dark ? [[0, _, _, 0, _, _, 0, _, 0, _, _, 0, _, _, 12, _], [0, _, 0, _, 12, _, 0, _, 0, _, 0, _, 7, _, 12, _], [0, 0, _, 0, _, _, 7, _, 0, 0, _, 0, _, _, 12, _], [0, _, _, _, 0, _, 0, _, _, _, 0, _, 7, _, _, _]]
