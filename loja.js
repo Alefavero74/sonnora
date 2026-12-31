@@ -36,13 +36,13 @@ window.SONNORA_LOJA = [
 
   /* janela: a camiseta grande, com preço, e tamanho */
   const marca = u => $j('ver').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === u));
-  const ve = ([nome, u]) => { const p = lista[atual], im = $j('grande'), corpo = u === p.modelo; im.src = u; im.alt = corpo ? `Casal vestindo a camiseta ${p.nome}` : `Camiseta ${p.nome}, ${p.detalhe.toLowerCase()}`; im.closest('.loja-foto').classList.toggle('loja-vestida', corpo); im.style.animation = 'none'; im.offsetWidth; im.style.animation = ''; marca(u); };
+  const ve = ([nome, u]) => { const p = lista[atual], im = $j('grande'), corpo = u === p.modelo, foto = im.closest('.loja-foto'); foto.classList.add('loja-espera'); im.onload = im.onerror = () => foto.classList.remove('loja-espera'); im.src = u; if (im.complete && im.naturalWidth) foto.classList.remove('loja-espera'); im.alt = corpo ? `Casal vestindo a camiseta ${p.nome}` : `Camiseta ${p.nome}, ${p.detalhe.toLowerCase()}`; im.closest('.loja-foto').classList.toggle('loja-vestida', corpo); im.style.animation = 'none'; im.offsetWidth; im.style.animation = ''; marca(u); };
   const mostra = i => { atual = (i + lista.length) % lista.length; const p = lista[atual], vistas = [['A peça', p.frente], ['Costas', p.costas], ['No corpo', p.modelo]].filter(v => v[1]); ve(vistas[0]);
     $j('ver').replaceChildren(...vistas.map(v => { const b = mk('button', { type: 'button', ariaLabel: v[0], onclick: () => ve(v) }, mk('span', { textContent: v[0] })); b.dataset.v = v[1]; return b; })); marca(vistas[0][1]);
     $j('nome').replaceChildren(p.estampa ? mk('img', { src: p.estampa, alt: p.nome }) : p.nome); $j('preco').textContent = reais(p.preco);
     $j('tam').replaceChildren(...p.tamanhos.map((t, j) => mk('label', {}, mk('input', { type: 'radio', name: 'loja-tamanho', value: t, checked: j === Math.min(1, p.tamanhos.length - 1) }), mk('span', { textContent: t }))));
     pinta(); };
-  const abre = i => { mostra(i); document.documentElement.classList.add('loja-aberta'); jan.showModal(); $j('nome').focus(); };
+  const abre = i => { mostra(i); if (lista[i].modelo) new Image().src = lista[i].modelo; /* a foto no corpo já vem vindo */ document.documentElement.classList.add('loja-aberta'); jan.showModal(); $j('nome').focus(); };
   jan.addEventListener('close', () => { document.documentElement.classList.remove('loja-aberta'); peca[atual]?.b.focus({ preventScroll: true }); });
   jan.onclick = e => { if (e.target === jan) jan.close(); }; $j('fecha').onclick = () => jan.close(); $j('ant').onclick = () => mostra(atual - 1); $j('seg').onclick = () => mostra(atual + 1);
   jan.onkeydown = e => { if (e.target.type === 'radio') return; if (e.key === 'ArrowLeft') mostra(atual - 1); else if (e.key === 'ArrowRight') mostra(atual + 1); };
@@ -51,7 +51,15 @@ window.SONNORA_LOJA = [
   /* arara: todas a 35 graus na mesma barra. Arrastar desliza a peça no varão, empurra as vizinhas e faz balançar; só o arrasto revela as de trás (o foco do teclado também vira a peça, para quem não usa mouse).
      Onde não cabem todas (celular), a barra inteira desliza com o dedo */
   const GRAU = 35, peca = lista.map((p, i) => { const b = mk('button', { type: 'button', ariaLabel: `${p.nome}, ${reais(p.preco)}. Ver de perto` }); b.innerHTML = '<svg class="loja-gancho" viewBox="0 0 60 64" aria-hidden="true"><path d="M30 64V40c0-9 14-11 14-23a14 14 0 0 0-28-1" fill="none" stroke="#c9ccd3" stroke-width="4" stroke-linecap="round"/></svg>';
-    b.append(mk('img', { src: p.frente, alt: '', width: 900, height: 822, loading: 'lazy', draggable: false })); b.style.zIndex = i + 2; arara.append(mk('li', {}, b)); return { b, x: 0, vx: 0, g: GRAU, e: 1, r: 0, vr: 0, alvo: 0 }; });
+    b.className = 'loja-vem'; b.append(mk('img', { alt: '', width: 900, height: 822, decoding: 'async', draggable: false }), mk('span', { className: 'loja-molde' })); b.style.zIndex = i + 2; arara.append(mk('li', {}, b)); return { b, x: 0, vx: 0, g: GRAU, e: 1, r: 0, vr: 0, alvo: 0 }; });
+  /* espera: os cabides já nascem com a silhueta das peças, o varão acende conforme elas chegam e o contador diz quantas faltam. As imagens começam a vir antes de a seção aparecer */
+  const espera = () => { const trilho = arara.parentNode, fio = mk('i', { className: 'loja-fio' }), diz = mk('p', { className: 'loja-carga' }), fim = new Set(), falhou = new Set(); diz.setAttribute('role', 'status'); trilho.append(fio, diz);
+    const conta = () => { const n = fim.size, t = peca.length; trilho.style.setProperty('--chegou', n / t); trilho.classList.toggle('loja-pronta', n === t);
+      if (n < t && n + falhou.size === t) { const r = mk('button', { type: 'button', textContent: 'Tentar de novo', onclick: () => { const f = [...falhou]; falhou.clear(); conta(); f.forEach(i => traz(i, 0)); } }); diz.replaceChildren(falhou.size === 1 ? 'Uma camiseta não carregou. ' : `${falhou.size} camisetas não carregaram. `, r); }
+      else diz.textContent = n < t ? `Pendurando as camisetas: ${n} de ${t}` : ''; };
+    const traz = (i, vez) => { const q = peca[i], im = q.b.querySelector('img'); im.onload = () => { fim.add(i); q.b.classList.remove('loja-vem'); if (!calma) { q.vr += i % 2 ? 34 : -34; anda(); } conta(); };
+      im.onerror = () => { if (vez < 2) setTimeout(traz, 1200 * (vez + 1), i, vez + 1); else { falhou.add(i); conta(); } }; im.src = lista[i].frente + (vez ? '&de-novo=' + vez : ''); };
+    conta(); new IntersectionObserver((e, o) => { if (!e.at(-1).isIntersecting) return; o.disconnect(); peca.forEach((_, i) => traz(i, 0)); }, { rootMargin: '1800px' }).observe(trilho); };
   /* som: o gancho raspando no varão (ruído em grãos, passado pela ressonância do ferro) e o toque de um cabide no outro. Baixinho, e nunca duas vezes igual */
   const som = (() => { let c, sai, vol, fonte, ult = 0; const ac = (a, b) => a + Math.random() * (b - a);
     const liga = () => { if (c) return void (c.state === 'suspended' && c.resume()); const A = window.AudioContext || window.webkitAudioContext; if (!A) return; c = new A(); sai = c.createGain(); sai.gain.value = .5; const topo = c.createBiquadFilter(); topo.type = 'lowpass'; topo.frequency.value = 7800; sai.connect(topo).connect(c.destination);
@@ -90,5 +98,5 @@ window.SONNORA_LOJA = [
     b.onclick = () => { if (arrastou) return arrastou = false; abre(i); };
     b.onkeydown = e => { const d = { ArrowLeft: -30, ArrowRight: 30 }[e.key]; if (!d) return; e.preventDefault(); q.alvo += d; empurra(i); anda(); }; });
   addEventListener('pointerup', () => { if (pega) { som.raspa(0); pega = null; arara.classList.remove('loja-pega'); anda(); } });
-  if (lista.length) { new ResizeObserver(mede).observe(arara.parentNode); new IntersectionObserver(([e]) => { naTela = e.isIntersecting; if (naTela) anda(); }, { rootMargin: '80px' }).observe(arara); }
+  if (lista.length) { espera(); new ResizeObserver(mede).observe(arara.parentNode); new IntersectionObserver(([e]) => { naTela = e.isIntersecting; if (naTela) anda(); }, { rootMargin: '80px' }).observe(arara); }
 }
