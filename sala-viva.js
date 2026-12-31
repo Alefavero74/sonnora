@@ -1,13 +1,10 @@
-/* Sala viva: liga o motor 3D (sala3d.js) à página. Cuida da câmera, da resolução, das luzes e do movimento de cada peça.
+/* Sala viva: liga o motor 3D (sala3d.js) à página. A câmera é fixa e o desenho só acontece quando algo muda. Cuida da resolução, das luzes e do movimento de cada peça.
    A TV do site (vídeos do Instagram, canais, cor, videowall) fica por cima e não é tocada. */
-window.SalaViva = async (base, tv, modo, { calm = false, mover = () => {}, progresso = () => {} } = {}) => {
+window.SalaViva = async (base, tv, modo, { calm = false, progresso = () => {} } = {}) => {
   const js = s => new Promise((ok, no) => { if (document.querySelector(`script[data-s="${s}"]`)) return ok(); const e = document.createElement('script'); e.src = `${s}.js?v=${SalaViva.v}`; e.dataset.s = s; e.onload = ok; e.onerror = no; document.head.append(e); });
   progresso(.02); for (const s of ['sala-cena', 'sala3d-mat', 'sala3d', 'sala-pista']) await js(s); progresso(.08);
   const cv = document.createElement('canvas'); cv.className = 'sala3d'; const sec = tv.closest('section'), S = await Sala3D(cv, modo, { v: SalaViva.v, progresso: p => progresso(.08 + p * .92) }); await S.luzes(); progresso(.93);
   const { est, anim, WIN } = S, { PARTES, CUBO, F } = S.C, ids = {}; PARTES.forEach((p, i) => (ids[p.nome] ??= []).push(i + 1));
-
-  /* ponto médio de cada objeto, para a área de clique acompanhar a câmera */
-  const meio = {}; for (const n in S.C.MAPA) { const m = [0, 0, 0]; let q = 0; for (const [a, b] of S.C.MAPA[n]) for (let i = a; i < b; i++) { S.C.P[i].c.forEach((v, k) => m[k] += v); q++; } if (q) meio[n] = m.map(v => v / q); }
 
   /* ---------- peças ---------- */
   const poe = (id, { x = 0, y = 0, z = 0, a = 0, e, a2 = 0, e2 } = {}) => { const o = PARTES[id - 1].o, gira = (n, w) => { const c = Math.cos(w), s = Math.sin(w), k = 1 - c, [i, j, l] = n; return [c + i * i * k, i * j * k - l * s, i * l * k + j * s, j * i * k + l * s, c + j * j * k, j * l * k - i * s, l * i * k - j * s, l * j * k + i * s, c + l * l * k]; }; let R = gira(e || PARTES[id - 1].eixo || [0, 0, 1], a); if (a2) { const B = gira(e2, a2); R = [0, 1, 2].flatMap(i => [0, 1, 2].map(j => B[i * 3] * R[j] + B[i * 3 + 1] * R[3 + j] + B[i * 3 + 2] * R[6 + j])); }
@@ -17,7 +14,7 @@ window.SalaViva = async (base, tv, modo, { calm = false, mover = () => {}, progr
   const mola = (n, impulso, k, c, f, alvo) => { let m = vivos[n]; if (m) { m.v += impulso; if (alvo != null) m.a = alvo; return m; } m = vivos[n] = { x: alvo != null ? mola[n] || 0 : 0, v: impulso, a: alvo ?? 0 }; anim.add(dt => { for (let q = 0; q < 4; q++) { const d = Math.min(dt, .05) / 4; m.v += (-k * (m.x - m.a) - c * m.v) * d; m.x += m.v * d; } if (Math.abs(m.v) + Math.abs(m.x - m.a) * 9 < .002) { m.x = m.a; f(m.x); mola[n] = m.x; delete vivos[n]; return false; } f(m.x); }); return m; };
   const tempo = (n, dur, f, fim) => { if (vivos[n]) return false; vivos[n] = 1; let t = 0; anim.add(dt => { t += dt; const p = Math.min(1, t / dur); f(p, dt); if (p >= 1) { delete vivos[n]; fim?.(); return false; } }); return true; };
   const sua = p => p * p * p * (p * (p * 6 - 15) + 10);
-  let nivel = 0, tocando = 0, giro = 0, vel = 0, tvLigada = 1, tAnt = 0, proxPisca = 14, acel = 0, ritmo = 0;
+  let nivel = 0, tocando = 0, giro = 0, vel = 0, tvLigada = 1, acel = 0, ritmo = 0;
   const CEN = { cordas: { guitarra: 0, baixo: 0 } };
   /* rotina de fundo: carretéis, cones, TV e oscilação da luz */
   /* brilho do visor do rádio; jogo do fliperama, com a alavanca acompanhando o volante */
@@ -27,8 +24,7 @@ window.SalaViva = async (base, tv, modo, { calm = false, mover = () => {}, progr
   anim.add(dt => { const t = est.t; ritmo += (acel - ritmo) * (1 - Math.exp(-dt * 4)); est.fx[2] += ritmo * dt * 15; vel += ((tocando ? 3.4 : 0) - vel) * (1 - Math.exp(-dt * 3)); if (vel > .01) { giro += vel * dt; ids.carretel?.forEach((id, i) => poe(id, { a: -giro * (i % 2 ? 1 : .8) })); }
     est.som += ((tocando ? nivel : 0) - est.som) * (1 - Math.exp(-dt * 14)); if (tocando) for (const n of ['cone0', 'cone1']) if (!vivos[n]) cada(n, id => poe(id, { z: est.som * .010 * Math.sin(t * 61) + est.som * .005 }));
     for (const [i, n] of [[0, 'guitarra'], [1, 'baixo']]) { const a = CEN.cordas[n]; est.fx[i] = a > .0002 ? a : 0; CEN.cordas[n] = a * Math.exp(-dt * (i ? 1.5 : 2)); }
-    est.alvoLuz[3] = tvLigada ? .84 + .16 * Math.sin(t * 2.1) * Math.sin(t * 3.7 + 1) + (Math.sin(t * .9) > .97 ? -.18 : 0) : 0;
-    if (!calm && t > proxPisca) { proxPisca = t + 18 + Math.random() * 26; let q = 0; if (est.alvoLuz[1]) tempo('oscila', .55, p => { q = p < .12 ? .45 : p < .22 ? .9 : p < .34 ? .3 : p < .5 ? .75 : 1; est.luz[1] = Math.min(est.luz[1], q); }); } });
+    est.alvoLuz[3] = tvLigada; });
 
   const faz = {
     /* presa = true segura a tecla, false solta; sem isso, é um toque curto */
@@ -63,22 +59,19 @@ volante(x) { const solta = x == null && volante != null; volante = x == null ? n
   const mede = () => { const b = base.getBoundingClientRect(), s = sec.getBoundingClientRect(); if (!b.width) return; const l = Math.max(b.left, s.left), r = Math.min(b.right, s.right), t = Math.max(b.top, s.top), f = Math.min(b.bottom, s.bottom), X = x => WIN[0] + (x - b.left) / b.width * (WIN[1] - WIN[0]), Y = y => WIN[2] - (y - b.top) / b.height * (WIN[2] - WIN[3]); w = r - l; h = f - t; larguraSala = b.width; alturaSala = b.height; if (w < 2 || h < 2) return;
     const dens = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2.6e6 / (w * h))) * fina; cv.style.cssText = `left:${(l - b.left) / b.width * 100}%;top:${(t - b.top) / b.height * 100}%;width:${w / b.width * 100}%;height:${h / b.height * 100}%`; S.tamanho(w, h, dens, [X(l), X(r), Y(t), Y(f)]); parado = 0; };
   /* ---------- quadro a quadro, com resolução que se adapta à máquina ---------- */
-  let raf = 0, visto = false, parado = 0, ult = 0, soma = 0, qtd = 0, ruim = 0, quieto = 0, par = 0, morto = false, assiste = false, tq = 0; S.escala = modo === 'm' ? .6 : .62;
+  let raf = 0, visto = false, parado = 0, ult = 0, soma = 0, qtd = 0, ruim = 0, quieto = 0, morto = false, assiste = false, tq = 0; S.escala = modo === 'm' ? .6 : .62;
   /* começa na resolução que esta máquina já provou aguentar */
   try { const e = +localStorage.salaEscala; if (e >= .5 && e <= .8) S.escala = e; } catch { }
   const passo = t => { raf = 0; if (morto) return; if (!visto || document.hidden) { ult = 0; return; } if (calm && parado > 40) return;
-    /* com um vídeo tocando na TV, a sala fica parada e deixa a máquina livre; qualquer clique nela acorda a cena */
-    if (assiste && quieto > 1 && !tocando && !acel && Object.keys(vivos).length === 0) { ult = tq = 0; return; } raf = requestAnimationFrame(passo); let dt = ult ? (t - ult) / 1000 : .016;
-    /* sem ninguém mexendo, metade dos quadros basta; depois de uns segundos, um terço */
-    quieto += tq ? Math.min(.1, (t - tq) / 1000) : 0; tq = t; if (!calm && quieto > 2.5 && !tocando && !acel && Object.keys(vivos).length === 0 && dt < (quieto > 7 ? .042 : .024)) return; ult = t;
-    soma += dt; if (++qtd === 45) { const m = soma / qtd; soma = qtd = 0; if (quieto < 2.5 || m > (quieto > 7 ? .066 : .040)) { if (m > .027 && S.escala > .5) S.escala = Math.max(.5, S.escala * .87); else if (m < .0175 && S.escala < .8 && !ruim) S.escala = Math.min(.8, S.escala * 1.08); try { localStorage.salaEscala = S.escala; } catch { } /* no mínimo e ainda lenta: a sala inteira é desenhada menor antes de desistir do 3D */ if (m > .030 && S.escala <= .5 && fina > .6) { fina = Math.max(.6, fina * .84); try { sessionStorage.salaFina = fina; } catch { } mede(); } else if (m > .085 && S.escala <= .5 && ++ruim > 4) return api.fim(); } }
-    parado++; S.quadro(calm ? .0001 : Math.min(dt, .05)); const mv = Math.hypot(est.olho[0] - par, est.olho[1]); if (mv > .0004 || par) { par = est.olho[0]; mover(p => { const d = S.desvio(p); return [d[0] / 100 * larguraSala, d[1] / 100 * alturaSala]; }, meio); } };
+    /* nada tocando nem se mexendo: a imagem termina de ficar nítida e o desenho para; qualquer clique acorda a cena */
+    const mudando = tocando || acel || vel > .01 || est.fx[0] || est.fx[1] || prova || volante != null || Object.keys(vivos).length || est.luz.some((l, i) => Math.abs(l - est.alvoLuz[i]) > .004); if (mudando) quieto = 0;
+    if (parado > 40 && quieto > 1.5) { ult = tq = 0; return; } raf = requestAnimationFrame(passo); const dt = ult ? (t - ult) / 1000 : .016; quieto += tq ? Math.min(.1, (t - tq) / 1000) : 0; tq = ult = t;
+    soma += dt; if (++qtd === 45) { const m = soma / qtd; soma = qtd = 0; if (m > .027 && S.escala > .5) S.escala = Math.max(.5, S.escala * .87); else if (m < .0175 && S.escala < .8 && !ruim) S.escala = Math.min(.8, S.escala * 1.08); try { localStorage.salaEscala = S.escala; } catch { } /* no mínimo e ainda lenta: a sala inteira é desenhada menor antes de desistir do 3D */ if (m > .030 && S.escala <= .5 && fina > .6) { fina = Math.max(.6, fina * .84); try { sessionStorage.salaFina = fina; } catch { } mede(); } else if (m > .085 && S.escala <= .5 && ++ruim > 4) return api.fim(); }
+    parado++; S.quadro(calm ? .0001 : Math.min(dt, .05)); };
   const anda = () => { if (!raf) raf = requestAnimationFrame(passo); }, acorda = () => { quieto = 0; parado = 0; anda(); };
-  const AX = modo === 'd' ? .26 : .12, AY = modo === 'd' ? .10 : .05; let rol = 0, px = 0, py = 0; const mira = () => { est.quer[0] = Math.max(-1, Math.min(1, px)) * AX; est.quer[1] = Math.max(-1, Math.min(1, py * .6 + rol)) * AY; acorda(); };
-  const aoMover = e => { if (calm || assiste || e.pointerType === 'touch') return; const s = sec.getBoundingClientRect(); if (e.clientY < s.top || e.clientY > s.bottom) return; px = (e.clientX - s.left) / s.width * 2 - 1; py = 1 - (e.clientY - s.top) / s.height * 2; mira(); }, aoRolar = () => { if (calm || assiste || !visto) return; const s = sec.getBoundingClientRect(); rol = Math.max(-1, Math.min(1, (s.top + s.height / 2 - innerHeight / 2) / innerHeight)) * -.7; mira(); };
-  addEventListener('pointermove', aoMover, { passive: true }); addEventListener('scroll', aoRolar, { passive: true }); document.addEventListener('visibilitychange', anda); const ro = new ResizeObserver(() => { mede(); acorda(); }); ro.observe(sec); ro.observe(base); const io = new IntersectionObserver(e => { visto = e.at(-1).isIntersecting; if (visto) acorda(); }); io.observe(sec);
+  document.addEventListener('visibilitychange', anda); const ro = new ResizeObserver(() => { mede(); acorda(); }); ro.observe(sec); ro.observe(base); const io = new IntersectionObserver(e => { visto = e.at(-1).isIntersecting; if (visto) acorda(); }); io.observe(sec);
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); api.fim(); });
-  const api = { S, faz: new Proxy(faz, { get: (o, k) => (...a) => { acorda(); return o[k]?.(...a); } }), canvas: cv, mede, fim() { if (morto) return; morto = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); removeEventListener('pointermove', aoMover); removeEventListener('scroll', aoRolar); document.removeEventListener('visibilitychange', anda); base.classList.remove('viva'); cv.remove(); S.gl.getExtension('WEBGL_lose_context')?.loseContext(); api.aoFim?.(); } };
+  const api = { S, faz: new Proxy(faz, { get: (o, k) => (...a) => { acorda(); return o[k]?.(...a); } }), canvas: cv, mede, fim() { if (morto) return; morto = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); document.removeEventListener('visibilitychange', anda); base.classList.remove('viva'); cv.remove(); S.gl.getExtension('WEBGL_lose_context')?.loseContext(); api.aoFim?.(); } };
   base.append(cv); mede(); S.quadro(.016); progresso(1); return api;
 };
-SalaViva.v = 23;
+SalaViva.v = 24;

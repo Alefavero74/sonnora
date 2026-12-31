@@ -8,9 +8,12 @@
 <meta property="og:title" content="Sonnora, 80s synth pop ao vivo"><meta property="og:description" content="A noite em que todo mundo volta para a melhor época de suas vidas. Leve a Sonnora para a sua festa, casa de show ou evento."><meta property="og:url" content="https://alefavero74.github.io/sonnora/"><meta property="og:type" content="website"><meta property="og:image" content="https://alefavero74.github.io/sonnora/assets/compartilhar.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#080204">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 234 234'%3E%3Cpath fill='%23ff2136' d='M58 0H233V117H58A58 58 0 0 1 58 0ZM0 117H175A58 58 0 0 1 175 234H0Z'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://www.youtube-nocookie.com"><link rel="preconnect" href="https://i.ytimg.com">
 <link rel="preload" href="assets/fontes/antonio.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fontes/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=275">
+<script>/* AVIF: metade do peso. Navegador que não abre recebe o .webp de mesmo nome */
+addEventListener('error',function(e){var i=e.target;if(i&&i.tagName==='IMG'&&/\.avif/.test(i.src)){e.stopImmediatePropagation();i.src=i.src.replace('.avif','.webp')}},true);
+function leve(i,s){i.addEventListener('error',function(e){if(/\.avif/.test(i.src)){e.stopImmediatePropagation();i.src=i.src.replace('.avif','.webp')}});i.src=s;return i}</script>
+<link rel="preload" as="image" type="image/avif" href="assets/hero.avif?v=2" fetchpriority="high"><link rel="preload" as="image" type="image/avif" href="assets/voz.avif?v=4"><link rel="preload" as="image" type="image/avif" href="assets/baixo.avif?v=4"><link rel="preload" as="image" type="image/avif" href="assets/bateria.avif?v=4"><link rel="preload" as="image" type="image/avif" href="assets/teclas.avif?v=4"><link rel="preload" as="image" type="image/avif" href="assets/guitarra.avif?v=4">
+<link rel="stylesheet" href="style.css?v=276">
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
@@ -24,13 +27,13 @@
 <main>
 <section class="hero" id="topo">
   <div class="scene" aria-hidden="true">
-    <img class="photo" src="assets/hero.webp?v=2" alt="">
+    <img class="photo" src="assets/hero.avif?v=2" alt="">
     <div class="pulse"></div>
   </div>
   <canvas id="logo" aria-hidden="true"></canvas>
   <div class="scene front">
     <canvas id="band" width="2002" height="1014" role="img" aria-label="The five members of Sonnora behind the keyboard"></canvas>
-    <img class="photo cut" src="assets/hero.webp?v=2" alt="">
+    <img class="photo cut" src="assets/hero.avif?v=2" alt="">
   </div>
   <canvas id="palcoLuz" width="160" height="90" aria-hidden="true"></canvas>
   <canvas id="fx" aria-hidden="true"></canvas>
@@ -54,17 +57,17 @@
   </div>
   <!-- para usar outra foto, troque o src; foto comum (sem recorte) preenche o quadro inteiro -->
   <div class="crew">
-    <figure class="f-voz"><img src="assets/manalves.webp?v=3" alt="Man Alves, vocalista da Sonnora, de óculos escuros, cantando ao microfone" width="647" height="790" loading="lazy" decoding="async"><figcaption>Man Alves<small>Vocal</small></figcaption></figure>
-    <figure class="f-guitarra"><img src="assets/leo.webp?v=2" alt="Leo Diaz, da Sonnora, cantando e tocando guitarra" width="732" height="900" loading="lazy" decoding="async"><figcaption>Leo Diaz<small>Guitarra e backing vocal</small></figcaption></figure>
-    <figure class="f-baixo"><img src="assets/alexandre.webp?v=2" alt="Alexandre Favero, da Sonnora, tocando contrabaixo" width="655" height="855" loading="lazy" decoding="async"><figcaption>Alexandre Favero<small>Contrabaixo e backing vocal</small></figcaption></figure>
-    <figure class="f-teclas"><img src="assets/andre.webp?v=2" alt="Andre Infantini, da Sonnora, tocando sintetizador" width="839" height="895" loading="lazy" decoding="async"><figcaption>Andre Infantini<small>Teclados, programação de synths <br>e backing vocal</small></figcaption></figure>
-    <figure class="f-bateria"><img src="assets/sandro.webp?v=2" alt="Sandro Oliveira, da Sonnora, na bateria" width="722" height="910" loading="lazy" decoding="async"><figcaption>Sandro Oliveira<small>Bateria</small></figcaption></figure>
+    <figure class="f-voz"><img src="assets/manalves.avif?v=3" alt="Man Alves, vocalista da Sonnora, de óculos escuros, cantando ao microfone" width="647" height="790" loading="lazy" decoding="async"><figcaption>Man Alves<small>Vocal</small></figcaption></figure>
+    <figure class="f-guitarra"><img src="assets/leo.avif?v=2" alt="Leo Diaz, da Sonnora, cantando e tocando guitarra" width="732" height="900" loading="lazy" decoding="async"><figcaption>Leo Diaz<small>Guitarra e backing vocal</small></figcaption></figure>
+    <figure class="f-baixo"><img src="assets/alexandre.avif?v=2" alt="Alexandre Favero, da Sonnora, tocando contrabaixo" width="655" height="855" loading="lazy" decoding="async"><figcaption>Alexandre Favero<small>Contrabaixo e backing vocal</small></figcaption></figure>
+    <figure class="f-teclas"><img src="assets/andre.avif?v=2" alt="Andre Infantini, da Sonnora, tocando sintetizador" width="839" height="895" loading="lazy" decoding="async"><figcaption>Andre Infantini<small>Teclados, programação de synths <br>e backing vocal</small></figcaption></figure>
+    <figure class="f-bateria"><img src="assets/sandro.avif?v=2" alt="Sandro Oliveira, da Sonnora, na bateria" width="722" height="910" loading="lazy" decoding="async"><figcaption>Sandro Oliveira<small>Bateria</small></figcaption></figure>
   </div>
 </section>
 
 <section class="insta" id="instagram" lang="pt-BR" hidden>
   <div><h2>Sintonize <br>com a banda</h2><p>Acompanhe a Sonnora no&nbsp;Instagram.<br>Toque, jogue e encontre surpresas escondidas na&nbsp;sala.</p><a id="igLink" target="_blank" rel="noopener" hidden></a></div>
-  <div class="tv" id="tv"><div class="sala" aria-hidden="true"><div class="cena"><picture><source media="(max-width:760px)" srcset="assets/sala-m.webp?v=16"><source media="(max-width:1000px)" srcset="assets/sala-t.webp?v=16"><img src="assets/sala.webp?v=16" alt="" loading="lazy" decoding="async"></picture><picture><source media="(max-width:760px)" srcset="assets/sala-m-tv.webp?v=16"><source media="(max-width:1000px)" srcset="assets/sala-t-tv.webp?v=16"><img src="assets/sala-tv.webp?v=16" alt="" loading="lazy" decoding="async"></picture></div></div><div class="ant" aria-hidden="true"><i></i><i></i></div>
+  <div class="tv" id="tv"><div class="sala" aria-hidden="true"><div class="cena"><picture><source type="image/avif" media="(max-width:760px)" srcset="assets/sala-m.avif?v=16"><source media="(max-width:760px)" srcset="assets/sala-m.webp?v=16"><source type="image/avif" media="(max-width:1000px)" srcset="assets/sala-t.avif?v=16"><source media="(max-width:1000px)" srcset="assets/sala-t.webp?v=16"><source type="image/avif" srcset="assets/sala.avif?v=16"><img src="assets/sala.webp?v=16" alt="" loading="lazy" decoding="async"></picture><picture><source type="image/avif" media="(max-width:760px)" srcset="assets/sala-m-tv.avif?v=16"><source media="(max-width:760px)" srcset="assets/sala-m-tv.webp?v=16"><source type="image/avif" media="(max-width:1000px)" srcset="assets/sala-t-tv.avif?v=16"><source media="(max-width:1000px)" srcset="assets/sala-t-tv.webp?v=16"><source type="image/avif" srcset="assets/sala-tv.avif?v=16"><img src="assets/sala-tv.webp?v=16" alt="" loading="lazy" decoding="async"></picture></div></div><div class="ant" aria-hidden="true"><i></i><i></i></div>
     <div class="face"><div class="bez"><div class="crt" id="crt"></div></div>
       <div class="pan" id="tvPan" hidden>
         <div class="sel"><button class="dl" id="tvCh" aria-label="Seletor de canal: próximo"><span></span></button><em>Canal</em></div>
@@ -78,11 +81,11 @@
 
 <!-- cinco retratos colados, de borda a borda -->
 <section class="retratos" aria-label="Retratos da banda">
-  <img src="assets/retrato-1.webp" alt="Integrante da Sonnora de jaqueta preta e óculos escuros, diante de asas iluminadas" width="496" height="751" loading="lazy" decoding="async">
-  <img src="assets/retrato-2.webp" alt="Integrante da Sonnora de chapéu e colete vermelho, em um sofá de couro" width="501" height="864" loading="lazy" decoding="async">
-  <img src="assets/retrato-3.webp" alt="Integrante da Sonnora de camisa estampada, com um copo à frente" width="503" height="849" loading="lazy" decoding="async">
-  <img src="assets/retrato-4.webp" alt="Integrante da Sonnora sentado no chão do bar, com o neon ao fundo" width="498" height="853" loading="lazy" decoding="async">
-  <img src="assets/retrato-5.webp" alt="Integrante da Sonnora de camiseta de rock e óculos, com o punho erguido" width="492" height="867" loading="lazy" decoding="async">
+  <img src="assets/retrato-1.avif" alt="Integrante da Sonnora de jaqueta preta e óculos escuros, diante de asas iluminadas" width="496" height="751" loading="lazy" decoding="async">
+  <img src="assets/retrato-2.avif" alt="Integrante da Sonnora de chapéu e colete vermelho, em um sofá de couro" width="501" height="864" loading="lazy" decoding="async">
+  <img src="assets/retrato-3.avif" alt="Integrante da Sonnora de camisa estampada, com um copo à frente" width="503" height="849" loading="lazy" decoding="async">
+  <img src="assets/retrato-4.avif" alt="Integrante da Sonnora sentado no chão do bar, com o neon ao fundo" width="498" height="853" loading="lazy" decoding="async">
+  <img src="assets/retrato-5.avif" alt="Integrante da Sonnora de camiseta de rock e óculos, com o punho erguido" width="492" height="867" loading="lazy" decoding="async">
 </section>
 
 <section class="cinetela" id="telao" lang="pt-BR">
@@ -113,7 +116,7 @@
       <div><h3>Depeche Mode <br>Tributo</h3><p>Um show intenso dedicado ao Depeche&nbsp;Mode.</p><a class="btn solid" href="#contato" data-show="Depeche Mode Tributo">Quero este show</a></div>
     </article>
     <article class="half psb">
-      <img src="assets/petshop.webp" alt="" width="1000" height="840" loading="lazy" decoding="async">
+      <img src="assets/petshop.avif" alt="" width="1000" height="840" loading="lazy" decoding="async">
       <div><h3>Pet Shop Boys <br>Tributo</h3><p>O pop eletrônico dos Pet Shop Boys em pocket show, um formato compacto e feito para dançar.</p><p>Pode ser contratado junto à apresentação do Projeto Sonnora&nbsp;EXP&nbsp;80.</p><a class="btn solid" href="#contato" data-show="Pet Shop Boys Tributo (pocket show)">Quero este show</a></div>
     </article>
   </div>
@@ -143,7 +146,7 @@
 </section>
 
 <section class="dates" id="agenda" lang="pt-BR" hidden>
-  <img class="roda" src="assets/roda-vinho.webp" alt="Os cinco integrantes da Sonnora em roda, vistos de baixo" width="938" height="1677" loading="lazy" decoding="async">
+  <img class="roda" src="assets/roda-vinho.avif" alt="Os cinco integrantes da Sonnora em roda, vistos de baixo" width="938" height="1677" loading="lazy" decoding="async">
   <header><h2></h2><p></p></header>
   <div class="months"></div>
 </section>
@@ -179,7 +182,7 @@
 
 <section class="disco" id="spotify" lang="pt-BR">
   <div class="cena5">
-    <img class="sofa" src="assets/sofa-vinho.webp?v=3" alt="Os cinco integrantes da Sonnora em sofás de couro, à meia-luz" width="1300" height="1117" loading="lazy" decoding="async">
+    <img class="sofa" src="assets/sofa-vinho.avif?v=3" alt="Os cinco integrantes da Sonnora em sofás de couro, à meia-luz" width="1300" height="1117" loading="lazy" decoding="async">
     <ul class="clipes" aria-label="Clipes da Sonnora">
       <li style="--luz:url(https://i.ytimg.com/vi/xNAsD1NTRgM/mqdefault.jpg)"><button type="button" data-clipe="xNAsD1NTRgM" aria-label="Assistir ao clipe de Em Algum Lugar"><span class="tela"><img src="https://i.ytimg.com/vi/xNAsD1NTRgM/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" decoding="async"></span><span class="leg"><span><b>Em Algum Lugar</b><small>Clipe</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button></li>
       <li style="--luz:url(https://i.ytimg.com/vi/jBJnMt9CcoE/mqdefault.jpg)"><button type="button" data-clipe="jBJnMt9CcoE" aria-label="Assistir ao clipe de Pequenas Caixas de Rancor"><span class="tela"><img src="https://i.ytimg.com/vi/jBJnMt9CcoE/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" decoding="async"></span><span class="leg"><span><b>Pequenas Caixas de Rancor</b><small>Vídeo com letra</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button></li>
@@ -231,6 +234,6 @@
     <div class="sht"><h2 id="shT">Compartilhe a Sonnora</h2><p id="shareMsg" role="status"></p>
       <button class="btn solid" id="shSend">Enviar</button><button class="link" id="shClose" tabindex="-1">Fechar</button></div></div>
 </dialog>
-<script src="config.js?v=86"></script><script src="posts.js?v=1798679678"></script><script src="agenda.js?v=1"></script><script src="synth.js?v=72"></script><script src="main.js?v=149"></script><script src="retratos.js?v=8"></script><script src="disco.js?v=10"></script><script src="plutao.js?v=1798679678"></script><script src="parceria.js?v=4"></script><script src="malha.js?v=12"></script>
-<script src="loja.js?v=29"></script><script src="cordas.js?v=21"></script><script src="sala-som.js?v=17"></script><script src="sala-mapa.js?v=18"></script><script src="sala-dicas.js?v=10"></script><script src="sala-musicas.js?v=6"></script><script src="sala-808.js?v=6"></script><script src="sala-mixer.js?v=5"></script><script src="sala.js?v=62"></script>
+<script src="config.js?v=86"></script><script src="posts.js?v=1798683964"></script><script src="agenda.js?v=1"></script><script src="synth.js?v=72"></script><script src="main.js?v=151"></script><script src="retratos.js?v=8"></script><script src="disco.js?v=10"></script><script src="plutao.js?v=1798683964"></script><script src="parceria.js?v=6"></script><script src="malha.js?v=12"></script>
+<script src="loja.js?v=30"></script><script src="cordas.js?v=21"></script><script src="sala-som.js?v=17"></script><script src="sala-mapa.js?v=18"></script><script src="sala-dicas.js?v=10"></script><script src="sala-musicas.js?v=6"></script><script src="sala-808.js?v=6"></script><script src="sala-mixer.js?v=5"></script><script src="sala.js?v=63"></script>
 </body></html>

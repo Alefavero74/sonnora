@@ -137,13 +137,14 @@ const BX = 460, BY = -330, BWd = 1540;
 // no celular: vocalista ao centro e os outros quatro na frente [x, base, escala]
 const MOB = { voz: [1255, 372, .47], bateria: [1155, 466, .23], teclas: [1345, 428, .35], baixo: [1057.5, 478, .31], guitarra: [1468, 440, .31] };
 const CREW = [['voz', 1150, 445, .44, 3, .35], ['baixo', 663, 505, .46, 1, 1], ['bateria', 838, 502, .34, 0, .6], ['teclas', 1500, 432, .54, 2, .7], ['guitarra', 1705, 425, .46, 4, 1]]
-  .map(([n, x, y, k, f, z]) => { const im = new Image(); im.src = `assets/${n}.webp?v=4`; im.onload = () => drawBand(); return { n, im, x, y, k, f, z, j: 0 }; });
-let px = 0, py = 0, tx = 0, ty = 0;
-hero.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !calm) { tx = e.clientX / W - .5; ty = e.clientY / H - .5; } });
+  .map(([n, x, y, k]) => { const im = new Image(); im.onload = () => drawBand(); leve(im, `assets/${n}.avif?v=4`); return { n, im, x, y, k }; });
+
+/* a banda fica parada: é desenhada uma vez, quando a foto chega ou a tela muda de tamanho */
 function drawBand() {
   const q = bc.width / BWd; bg.setTransform(1, 0, 0, 1, 0, 0); bg.clearRect(0, 0, bc.width, bc.height); bg.setTransform(q, 0, 0, q, -BX * q, -BY * q);
-  for (const m of CREW) { if (!m.im.complete || !m.im.width) continue; const [mx, my, mk] = mob() ? MOB[m.n] : [m.x, m.y, m.k], s = mk * (1 + m.j * .035), w = m.im.width * s, h = m.im.height * s; bg.filter = 'none'; bg.drawImage(m.im, mx - w / 2 - px * 34 * m.z, my - h - py * 10 * m.z, w, h); }
+  for (const m of CREW) { if (!m.im.complete || !m.im.width) continue; const [mx, my, mk] = mob() ? MOB[m.n] : [m.x, m.y, m.k], s = mk, w = m.im.width * s, h = m.im.height * s; bg.filter = 'none'; bg.drawImage(m.im, mx - w / 2, my - h, w, h); }
 }
+new ResizeObserver(drawBand).observe(document.body);
 /* névoa, feixes, poeira e flare anamórfico */
 const fc = $('#fx'), fg2 = fc.getContext('2d'), FW = 640; let FH = 360;
 const fog = el('canvas', { width: 256, height: 256 }); (() => {
@@ -175,7 +176,7 @@ function drawFx(T, dt, live) {
   for (const [i, x] of [[0, .06], [2, .96]]) { const r = FW * .46, g3 = g.createRadialGradient(FW * x, FH * .12, 0, FW * x, FH * .12, r), c = luzes[i].map(Math.round).join(); g3.addColorStop(0, `rgba(${c},.30)`); g3.addColorStop(1, `rgba(${c},0)`); g.globalAlpha = 1; g.fillStyle = g3; g.fillRect(0, 0, FW, FH); }
   if (clarao > .01) { const g4 = g.createLinearGradient(0, 0, 0, FH); g4.addColorStop(0, 'rgba(214,226,255,.46)'); g4.addColorStop(.6, 'rgba(214,226,255,.20)'); g4.addColorStop(1, 'rgba(214,226,255,0)'); g.globalAlpha = clarao; g.fillStyle = g4; g.fillRect(0, 0, FW, FH); }
   for (const d of dust) { d.y -= dt * .018 * d.z; d.x += dt * .012 * Math.sin(T * .4 + d.p); if (d.y < 0) { d.y = 1; d.x = Math.random(); } g.globalAlpha = (.18 + .3 * Math.sin(T * 1.3 + d.p) ** 2) * d.z; g.fillStyle = '#ffb3a0'; g.fillRect(d.x * FW, d.y * FH, d.z * 1.5, d.z * 1.5); }
-  const fy = FH * (mob() ? .47 : .46), fx = FW * (.66 - px * .1), fl = g.createLinearGradient(0, 0, FW, 0); fl.addColorStop(0, 'rgba(255,30,50,0)'); fl.addColorStop(Math.max(.1, Math.min(.9, fx / FW)), 'rgba(255,150,140,1)'); fl.addColorStop(1, 'rgba(255,30,50,0)');
+  const fy = FH * (mob() ? .47 : .46), fx = FW * .66, fl = g.createLinearGradient(0, 0, FW, 0); fl.addColorStop(0, 'rgba(255,30,50,0)'); fl.addColorStop(Math.max(.1, Math.min(.9, fx / FW)), 'rgba(255,150,140,1)'); fl.addColorStop(1, 'rgba(255,30,50,0)');
   g.fillStyle = fl; g.globalAlpha = .1 + .6 * (live ? kick : .12); g.fillRect(0, fy, FW, 1.2); g.globalAlpha *= .22; g.fillRect(0, fy - 5, FW, 11); g.globalAlpha = 1;
 }
 
@@ -196,8 +197,8 @@ function frame(now) {
     lg.setTransform(dpr, 0, 0, dpr, 0, 0); lg.clearRect(0, 0, W, H);
     for (let x = lx; x < W; x += per) lg.drawImage(spr, x, top0, lw, lw * 242 / 1524);
     hero.style.setProperty('--kick', (live ? kick : calm ? 0 : .3 + .3 * Math.sin(T * 1.6)).toFixed(3));
-px += (tx - px) * .06; py += (ty - py) * .06; hero.style.setProperty('--px', px.toFixed(4)); hero.style.setProperty('--py', py.toFixed(4));
-    if (!calm) { for (const m of CREW) { const g = live ? Math.min(1, lv[m.f] * .5 + kick * .7) : .2 + .2 * Math.sin(T * 1.4 + m.x); m.j += (g - m.j) * .3; } drawBand(); }
+
+
     if (!calm || !fxOnce) { fxOnce = true; drawFx(T, dt, live); }
   }
   if (rackSeen) scope(dt);
@@ -224,7 +225,7 @@ function scope(dt) {
 requestAnimationFrame(frame);
 
 /* ---------- cartão para compartilhar ---------- */
-const photo = new Image(); photo.src = 'assets/hero.webp?v=2';
+const photo = leve(new Image(), 'assets/hero.avif?v=2');
 async function card(w, h) {
   await Promise.all([photo, ...CREW.map(m => m.im)].map(i => i.decode())); await Promise.all(['700 90px Antonio', '400 40px Antonio', '400 37px "Hanken Grotesk"'].map(f => document.fonts.load(f)));
   const c = el('canvas', { width: w, height: h }), g = c.getContext('2d'), tall = h > w, q = tall ? 1.36 : .84, cx = tall ? 1255 : 1235, by = tall ? 895 : 430, X = x => w / 2 + (x - cx) * q, Y = y => by + (y - 430) * q;
@@ -268,7 +269,7 @@ $('#shClose').onclick = () => dlg.close(); dlg.onclick = e => { if (e.target ===
 /* ---------- repertório ---------- */
 /* ---------- estrada à noite, na seção do synth ---------- */
 (() => {
-  const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const still = true; /* a estrada é um cenário parado; false faz ela andar de novo */
   const rc = $('#road'), r2 = rc.getContext('2d'); const dashEl = $('.rack'); let near = false; let RW = 0, RH = 0, HZ = 0, RD = 0, Z0 = 1, city = null, dist = 0, push = 0, prevT = 0;
   const rnd = S.rng(1984), towers = Array.from({ length: 46 }, (_, i) => ({ x: i / 45 + (rnd() - .5) * .02, w: .014 + rnd() * .026, h: .16 + rnd() * .5 * (1 - Math.abs(i / 45 - .5) * .9), s: rnd() * 1e6 | 0 })), stars = Array.from({ length: 70 }, () => [rnd(), rnd() * .8, rnd()]);
   const roadSize = () => {
@@ -383,7 +384,11 @@ new IntersectionObserver(e => $('#shareBtn').classList.toggle('top', e.at(-1).is
     new IntersectionObserver((e, o) => { if (!e.at(-1).isIntersecting || clock) return; o.disconnect(); clock = setTimeout(() => { late = true; check(); }, 5000); }).observe(crt);
     check(); }
   new IntersectionObserver(e => { view = e.at(-1).isIntersecting; sync(); }, { threshold: .15 }).observe(crt);
-  new IntersectionObserver((e, o) => { if (!e.some(x => x.isIntersecting)) return; o.disconnect(); crt.classList.add('on'); posts.forEach((c, i) => { const box = cells[i], g = el('img', { alt: '', decoding: 'async' }); g.onload = () => box.classList.add('ok'); g.onerror = () => { g.remove(); box.classList.add('ok'); }; if (data[i].capa) { g.src = data[i].capa; box.prepend(g); } else box.classList.add('ok'); }); }, { rootMargin: '500px' }).observe($('#instagram'));
+  /* mural: uma miniatura leve por vídeo (NN-mini), pedida assim que a página termina de abrir, para já estar pronta quando a pessoa chega. A capa grande só entra no canal escolhido */
+  const enche = () => posts.forEach((c, i) => { const box = cells[i], g = el('img', { alt: '', decoding: 'async' }), local = /^assets\/.*\.webp$/.test(data[i].capa || ''); g.onload = () => box.classList.add('ok'); g.onerror = () => { if (local && /-mini/.test(g.src)) return g.src = data[i].capa; g.remove(); box.classList.add('ok'); };
+    if (!data[i].capa) return box.classList.add('ok'); g.fetchPriority = 'high'; g.src = local ? data[i].capa.replace('.webp', '-mini.avif') : data[i].capa; box.prepend(g); });
+  let cheio = false; const mostra = () => { if (cheio) return; cheio = true; enche(); }; document.readyState === 'complete' ? mostra() : addEventListener('load', mostra, { once: true });
+  new IntersectionObserver((e, o) => { if (!e.some(x => x.isIntersecting)) return; o.disconnect(); crt.classList.add('on'); mostra(); }, { rootMargin: '500px' }).observe($('#instagram'));
 })();
 /* contato: canais do config.js e formulário que abre o WhatsApp com o pedido pronto */
 { const num = String(cfg.whatsapp || '').replace(/\D/g, ''), ig = (cfg.instagram || '').replace(/[^\w.]/g, ''), dev = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), ways = $('#ways'), f = $('#ask'), out = $('#askMsg');

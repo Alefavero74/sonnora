@@ -20,7 +20,7 @@ const fio=(pts,r,o)=>{const N=pts.length*7,at=t=>{const u=t*(pts.length-1),i=Mat
 /* ---- atlas de imagens das frentes (cada peça: retângulo na folha 4096) ---- */
 const A=[],cv=document.createElement('canvas');cv.width=cv.height=4096;const X=cv.getContext('2d',{willReadFrequently:true});X.fillStyle='#000';X.fillRect(0,0,4096,4096);let ax=8,ay=8,ah=0;
 const peca=(w,h,f)=>{if(ax+w+8>4096){ax=8;ay+=ah+16;ah=0}X.save();X.translate(ax,ay);X.beginPath();X.rect(0,0,w,h);X.clip();f(X,w,h);X.restore();A.push([ax/4096,ay/4096,w/4096,h/4096]);ax+=w+16;ah=Math.max(ah,h);return A.length-1};
-const img=s=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=s});
+const img=s=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);if(window.leve)leve(i,s);i.onerror=no;if(!window.leve)i.src=s});
 const T={};
 /* painel do sintetizador: seções, botões giratórios [x,y,raio,nome], deslizantes e teclas de função, em pontos da serigrafia (2000 x 330) */
 const SEC=[['LFO',330,432],['OSCILLATOR 1',470,640],['OSCILLATOR 2',680,850],['MIXER',890,992],['FILTER',1030,1220],['FILTER ENVELOPE',1262,1414],['AMP ENVELOPE',1454,1606],['VOICE',1646,1748],['EFFECTS',1788,1966]];
@@ -39,7 +39,7 @@ const tela=(x,n)=>{const{w,h}=TELA,[nome,tipo,on,[a,d,su,r]]=REG[n%REG.length],l
  x.fillStyle=esc;x.fillRect(0,344,w,4);tx(nome,22,424,74,luz,'left',700,2);
  for(let i=0;i<4;i++){x.fillStyle=i===n%4?luz:esc;x.fillRect(w-40,362+i*20,20,13)}};
 async function folha(){
- const logo=await img('assets/logo-sonnora-creme.svg'),f1=await img('assets/poster-banda.webp'),tur=await img('assets/poster-turne-83.webp?v=2'),f2=await img('assets/retrato-1.webp');
+ const logo=await img('assets/logo-sonnora-creme.svg'),f1=await img('assets/poster-banda.avif'),tur=await img('assets/poster-turne-83-sala.avif'),f2=await img('assets/retrato-1.avif');
  const cobre=(x,i,X0,Y0,w,h,ky=.2)=>{const k=Math.max(w/i.width,h/i.height),iw=i.width*k,ih=i.height*k;x.save();x.beginPath();x.rect(X0,Y0,w,h);x.clip();x.drawImage(i,X0+(w-iw)/2,Y0+(h-ih)*ky,iw,ih);x.restore()};
  T.poster=peca(800,1135,(x,w,h)=>x.drawImage(tur,0,0,w,h));
  const nomes=['CLIPES 84','SHOW SP','FESTA DO LEO','FILME','NAO APAGAR!','ENSAIO 3','VERAO 86','SONNORA AO VIVO','NOVELA','COPA 86','TOP HITS','SYNTH VOL. 2'];
