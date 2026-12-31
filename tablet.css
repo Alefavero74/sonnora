@@ -1,0 +1,109 @@
+/* Tablet (classe "tab", posta no <html> pelo script do topo do index.html). Computador e celular não passam por aqui.
+   A página é montada em 1024 a 1180 (deitado) ou 768 a 834 (em pé) e ampliada até encher a tela. */
+:root.tab{--vao:clamp(88px,13svh,120px);overscroll-behavior-x:none}
+/* ---------- sala inteira: é a do computador. cabe toda na largura, deitado e em pé ----------
+   Regras copiadas do style.css por script; --L é a largura da sala no lugar da largura da tela */
+.tab .sala-rola{--L:100vw;--T:0px;position:relative;z-index:1;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;background:#050304;margin-bottom:calc(var(--vao)*.5)}
+.tab:not(.tab-deitado) .sala-rola{--T:382px}.tab .sala-rola::-webkit-scrollbar{display:none}
+.tab .insta{--un:calc(var(--L)/1862);width:var(--L);justify-items:stretch;row-gap:0}
+.tab .insta .tv{justify-self:auto}.tab .sala{aspect-ratio:5.5/3}
+.tab .insta{column-gap:clamp(calc(30*var(--un)),calc(var(--L)*0.034),calc(64*var(--un)))}
+.tab .insta h2{font-size:clamp(calc(38*var(--un)),calc(var(--L)*0.047),calc(72*var(--un)));white-space:nowrap}
+.tab .insta{padding-inline:max(var(--pad),calc(50% - calc(680*var(--un))))}
+.tab .insta{--txt:clamp(calc(280*var(--un)),calc(var(--L)*0.24),calc(340*var(--un)))}
+.tab .tv{width:min(calc(var(--L)*0.5),84svh,calc(740*var(--un)),calc(min(calc(var(--L)*1) - calc(16*var(--un)) - 2*var(--pad),calc(1360*var(--un))) - var(--txt) - calc(64*var(--un))))}
+.tab .pan{gap:clamp(calc(5*var(--un)),.9svh,calc(9*var(--un)))}
+.tab .pan .dl{--w:clamp(calc(56*var(--un)),calc(var(--L)*0.05),calc(74*var(--un)))}
+.tab .pan .sm .dl{--w:clamp(calc(36*var(--un)),calc(var(--L)*0.032),calc(46*var(--un)))}
+.tab .pan .keys button,.tab .pw{min-height:calc(32*var(--un))}
+.tab .pan .grille{min-height:calc(8*var(--un))}
+.tab .insta{--tv:max(calc(384*var(--un)),calc(var(--L)*0.195),min(calc(var(--L)*0.25),47svh));grid-template-columns:minmax(0,1fr) auto;padding:calc(var(--tv)*.47) calc(40% - var(--tv)/2) calc(var(--tv)*.8) max(var(--pad),calc(50% - calc(680*var(--un))))}
+.tab .insta .tv{width:var(--tv)}
+.tab .insta .face{grid-template-columns:minmax(0,1fr) clamp(calc(88*var(--un)),calc(var(--tv)*.2),calc(146*var(--un)))}
+.tab .insta .tv{padding:calc(var(--tv)*.02)}
+.tab .insta .face{grid-template-columns:minmax(0,1fr) calc(var(--tv)*.185);gap:0 calc(var(--tv)*.018);padding:calc(var(--tv)*.018) calc(var(--tv)*.018) 0}
+.tab .insta .bez{padding:calc(var(--tv)*.02);border-radius:calc(var(--tv)*.035);align-self:start}
+.tab .insta .crt{min-height:0}
+.tab .insta .pan{gap:calc(var(--tv)*.0125);padding:0}
+.tab .insta .pan .dl{--w:calc(var(--tv)*.112);font-size:calc(var(--tv)*.019)}
+.tab .insta .pan .sm .dl{--w:calc(var(--tv)*.066)}
+.tab .insta .sel{gap:1px}
+.tab .insta .sel em{font-size:max(max(11px,12*var(--un)),calc(var(--tv)*.021))}
+.tab .insta .dl b{width:calc(16*var(--un));margin:calc(-8*var(--un));line-height:calc(16*var(--un))}
+.tab .insta .pan .keys{gap:calc(var(--tv)*.01)}
+.tab .insta .pan .keys button,.tab .insta .pw{min-height:calc(var(--tv)*.055);font-size:max(max(11px,13*var(--un)),calc(var(--tv)*.025))}
+.tab .insta .pan .keys :is(#tvPrev,#tvNext){font-size:calc(var(--tv)*.042)}
+.tab .insta .pan .grille{min-height:calc(4*var(--un))}
+.tab .insta .ctl{min-height:calc(var(--tv)*.07);font-size:max(max(11px,14*var(--un)),calc(var(--tv)*.025))}
+.tab .insta .ctl b{font-size:calc(var(--tv)*.036)}
+.tab .insta .ctl small{font-size:calc(var(--tv)*.025)}
+.tab .insta{padding-top:calc(var(--tv)*.68)}
+.tab .insta{padding-top:calc(var(--tv)*.54);padding-bottom:calc(var(--tv)*.88)}
+.tab .insta{padding-top:calc(var(--tv)*.68);padding-bottom:calc(var(--tv)*.98)}
+.tab .insta>div:first-child{align-self:end;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;height:0;padding-bottom:calc(var(--tv)*.045)}
+.tab .insta h2{font-size:clamp(calc(38*var(--un)),calc(var(--L)*0.041),calc(68*var(--un)))}
+.tab .insta p{margin:calc(12*var(--un)) 0 0}
+.tab .insta>div:first-child{padding-bottom:calc(var(--tv)*.2)}
+.tab .insta{--alto:clamp(calc(var(--L)*0.393),100svh,calc(var(--L)*0.54));--tv:max(calc(var(--L)*0.1832),var(--alto)/3,min(calc(var(--L)*0.2105),var(--alto)/2.26));box-sizing:border-box;height:var(--alto);padding:0 calc(var(--tv)*1.84) 0 calc(var(--L)*0.085);column-gap:0;align-items:start}
+.tab .insta .tv{margin-top:min(var(--alto)*.35 - var(--tv)*.056,var(--tv)*.895)}
+.tab .insta>div:first-child{align-self:start;height:auto;justify-content:flex-start;margin-top:calc(var(--alto)*.29);padding:0 calc(var(--tv)*.64) 0 0}
+.tab .insta h2{font-size:min(calc(var(--L)*0.041),68*var(--un),(var(--tv)*1.22 - calc(var(--L)*0.085))/4.3);white-space:nowrap}
+.tab .insta p{text-wrap:balance}
+.tab .insta::after{background:linear-gradient(#050304,transparent 5%,transparent 91%,#050304)}
+.tab .insta .crt.wall{aspect-ratio:4/3}
+.tab .insta .tv{--ml:calc(var(--tv)*.13);--sobe:calc(var(--tv)*.138);width:calc(var(--tv)*1.23);margin:calc(var(--sobe)*-1) calc(var(--tv)*-.1) 0 calc(var(--ml)*-1)}
+.tab .insta .tv>.sala{left:calc(var(--tv)*-2.6 + var(--ml));width:calc(var(--tv)*5.5);margin-bottom:calc(var(--tv)*-1.405)}
+.tab .insta .tv{margin-top:calc(min(var(--alto)*.35 - var(--tv)*.056,var(--tv)*.895) - var(--sobe))}
+.tab .insta .dicas-bt{margin-top:calc(4*var(--un))}
+.tab.tab-deitado .sala-rola{--L:100vw;overflow:hidden}.tab.tab-deitado .insta{--alto:54vw}.tab.tab-deitado .insta .dicas p{font-size:12px;line-height:1.35;padding:8px 10px}.tab.tab-deitado .insta>div:first-child{margin-top:calc(var(--alto)*.19);padding-right:calc(var(--tv)*.3)}.tab.tab-deitado .insta>div:first-child p{font-size:clamp(14px,1.35vw,20px);line-height:1.4}.tab.tab-deitado .insta:has(.dicas)>div:first-child>:not(h2){visibility:hidden}.tab.tab-deitado .insta .dicas-bt{margin-top:8px;padding:8px 15px;font-size:14px}
+.tab .insta{overflow:clip;height:calc(var(--alto) + var(--T));padding-top:var(--T);margin-bottom:0}
+.tab .insta::after{background:linear-gradient(#050304,#050304 calc(var(--T)*.8),transparent calc(var(--T) + 5%),transparent 93%,#050304)}
+/* a sala inteira cabe na largura também em pé */
+.tab .sala-rola{overflow:hidden}.tab .insta{--alto:54vw}
+[data-toque] .insta,.tab .sala-rola,.tab .insta .objeto{touch-action:pan-y pinch-zoom}
+/* em pé, o título fica acima da sala e parado enquanto ela anda */
+.tab:not(.tab-deitado) .insta{display:block;padding-inline:0}.tab:not(.tab-deitado) .insta .tv{margin-left:auto;margin-right:calc(var(--tv)*1.74)}
+.tab:not(.tab-deitado) .insta>div:first-child{position:sticky;left:0;z-index:2;box-sizing:border-box;width:100vw;height:0;margin:0;padding:0 var(--pad);transform:translateY(calc(126px - var(--T)));justify-content:flex-start}
+.tab:not(.tab-deitado) .insta h2{font-size:48px}.tab:not(.tab-deitado) .insta h2 br{display:none}
+.tab .insta p{font-size:17px}.tab .insta .dicas-bt{margin-top:14px;font-size:15px}.tab .insta .dicas p{font-size:14px}
+/* Full HD deitado: a moldura não muda o espaço depois da sala */
+[data-toque]:not(.tab) .insta{margin-bottom:0}[data-toque] body{overscroll-behavior-x:none}
+.tab .sala-dono{position:relative}
+/* em pé, as dicas: número no objeto e textos numa lista embaixo da sala */
+.tab:not(.tab-deitado) .sala-dono{padding-bottom:30px;transition:padding .35s}.tab:not(.tab-deitado) .sala-dono:has(.dicas-lista){padding-bottom:212px}.tab:not(.tab-deitado) .sala-rola{margin-bottom:0}.tab:not(.tab-deitado) .dicas :is(p,svg){display:none}.tab:not(.tab-deitado) .dicas{counter-reset:d}.tab:not(.tab-deitado) .dicas>i{display:grid;place-items:center;width:22px;counter-increment:d;box-shadow:0 0 0 2px #fff1e8}.tab:not(.tab-deitado) .dicas>i::before{content:counter(d);font:700 13px/1 var(--body);font-style:normal;color:#fff}.tab:not(.tab-deitado) .dicas>i:nth-of-type(3){translate:-50% -105%}.tab .dicas-lista{position:absolute;inset:auto var(--pad) 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 22px;height:186px;align-content:start;margin:0;padding:0;list-style:none;counter-reset:d;font:400 13.5px/1.35 var(--body);color:var(--bone);animation:dica .4s both}.tab .dicas-lista li{counter-increment:d}.tab .dicas-lista b{display:block;font:600 18px/1.25 var(--disp)}.tab .dicas-lista b::before{content:counter(d) ". ";color:var(--verde)}
+.tab:not(.tab-deitado) .insta .pan .keys button,.tab:not(.tab-deitado) .insta .pw,.tab:not(.tab-deitado) .insta .sel em{font-size:8px}
+/* área de toque maior nos botões da TV, sem mudar o desenho */
+.tab .insta .pan button{position:relative}.tab .insta .pan button::before{content:"";position:absolute;inset:-7px -3px}
+.tab .tr8:not([hidden]){display:block}
+/* ---------- Playground: inteiro numa tela, com as dicas. --un encolhe ou cresce tudo conforme a altura que sobra; a tela do som ocupa a folga ---------- */
+.tab .synth{--un:clamp(.8px,100svh/1115,1.12px);--d:calc(50*var(--un));--g:calc(4*var(--un));box-sizing:border-box;display:grid;grid-template:auto minmax(0,1fr)/auto minmax(0,1fr);gap:calc(10*var(--un)) calc(28*var(--un));align-items:end;min-height:100svh;padding:clamp(20px,100svh - 1054*var(--un),98px) 20px 16px}
+.tab .synth h2{margin:0;max-width:none;font-size:calc(44*var(--un));line-height:1.05;white-space:nowrap}
+.tab .synth .convite{margin:0;max-width:none;flex-wrap:nowrap;align-items:center;font-size:max(13px,14.500*var(--un));line-height:1.35}.tab .synth .convite br{display:none}.tab .synth .convite .dicas-bt{flex:none}
+.tab .synth>.rack{grid-column:1/-1;box-sizing:border-box;align-self:stretch;width:100%;max-width:none;display:flex;flex-direction:column;padding:calc(8*var(--un))}.tab .synth>#status{grid-column:1/-1}
+.tab .rack>*{flex:none}.tab .rack>.screen{flex:1 1 calc(96*var(--un));height:auto;min-height:calc(96*var(--un));max-height:300px}
+.tab .pn{padding:calc(32*var(--un)) calc(8*var(--un)) calc(8*var(--un))}.tab .synth .knob .lb{font-size:max(11px,13*var(--un))}.tab .big .dial{width:calc(var(--d)*1.6)}
+.tab .synth .seg{gap:calc(4*var(--un));padding-top:0}.tab .synth .seg button{min-height:calc(27*var(--un));font-size:max(11px,13*var(--un))}
+.tab .lower{gap:calc(8*var(--un));padding-top:calc(8*var(--un))}.tab .lower .main{padding:calc(6*var(--un));grid-template:1.25fr 1fr/1fr 1fr}.tab .lower .main .play{min-height:calc(40*var(--un))}.tab .lower .main #play{grid-area:1/1/2/3}.tab .lower .main #prev{grid-area:2/1}.tab .lower .main #random{grid-area:2/2}
+.tab #layers .pad{min-height:calc(64*var(--un));font-size:max(12px,15*var(--un))}.tab .sw{height:max(22px,24*var(--un));width:44px}.tab .sw:before{width:20px;height:20px}.tab .sw[aria-pressed=true]:before{transform:translateX(20px)}
+.tab .row button{height:calc(26*var(--un))}.tab #grid{gap:calc(4*var(--un))}
+.tab .extra{grid-template-columns:minmax(0,1fr) calc(118*var(--un));gap:calc(8*var(--un))}.tab .extra fieldset{display:flex}.tab .extra legend{display:flex;align-items:center;float:left;width:calc(58*var(--un));margin:0}
+.tab #viradas{grid-template-columns:repeat(5,minmax(0,1fr))}.tab #viradas button{grid-column:auto;min-height:calc(42*var(--un));padding:0 calc(9*var(--un));gap:4px}.tab .extra #fim{min-height:calc(42*var(--un));margin:calc(5*var(--un)) 0}
+.tab .synth .ensina{grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(16*var(--un));padding:calc(8*var(--un)) calc(8*var(--un)) calc(2*var(--un))}.tab .ensina p{font-size:max(12px,13*var(--un));line-height:1.32}.tab .ensina b{font-size:max(15px,18*var(--un))}
+.tab-deitado .synth{--un:clamp(.8px,100svh/770,1.12px);--d:calc(48*var(--un));padding-top:clamp(20px,100svh - 676*var(--un),84px)}
+.tab-deitado .panels{grid-template-columns:2fr 3.4fr 4.5fr 2fr}.tab-deitado .blue{order:0}
+.tab-deitado .lower{grid-template-columns:calc(128*var(--un)) calc(340*var(--un)) minmax(0,1fr)}.tab-deitado .lower>*{grid-column:auto}.tab-deitado #layers .pad{min-height:calc(60*var(--un))}
+.tab:not(.tab-deitado) .panels{grid-template-columns:1fr 1.5fr}.tab:not(.tab-deitado) .lower{grid-template-columns:calc(140*var(--un)) minmax(0,1fr)}.tab:not(.tab-deitado) .lower .main{grid-column:1}.tab:not(.tab-deitado) .lower .beat{grid-column:1/-1}
+.tab:not(.tab-deitado) #viradas i{display:none}.tab:not(.tab-deitado) #viradas button{justify-content:center}
+/* ---------- loja ---------- */
+.tab .loja{padding-bottom:50px}
+/* ---------- disco e Régis ---------- */
+.tab-deitado .disco{grid-template-columns:41vw minmax(0,1fr);gap:22px}.tab-deitado .regis{grid-template-columns:300px minmax(0,560px);gap:56px}
+.tab :is(.s-bar){height:36px}.tab .lista button{min-height:46px}
+.tab .retratos img{cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+/* o botão de compartilhar sai da frente onde há controles */
+.tab .fab{transition:opacity .3s,visibility .3s}.tab .fab.longe{opacity:0;visibility:hidden}
+.tab .nav nav a{padding-block:12px}
+/* em pé, o menu ocupa duas linhas: logo e Contato em cima, seções embaixo, de ponta a ponta */
+.tab:not(.tab-deitado) .nav{flex-wrap:wrap;justify-content:space-between;gap:0;padding:16px var(--pad) 4px}.tab:not(.tab-deitado) .nav.vidro{padding-block:10px 2px}
+.tab:not(.tab-deitado) .nav .logo-topo img{width:58px}.tab:not(.tab-deitado) .pilula{font-size:18px;padding:10px 28px 11px}
+.tab:not(.tab-deitado) .nav nav{order:3;flex:0 0 100%;justify-content:space-between;gap:8px;overflow:visible;margin-top:4px}.tab:not(.tab-deitado) .nav nav a{font-size:clamp(16px,2.25vw,19px)}.tab:not(.tab-deitado) #telao{min-height:432px}.tab:not(.tab-deitado) #telao header{padding-top:92px}

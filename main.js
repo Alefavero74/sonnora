@@ -153,7 +153,7 @@ xyc.onpointermove = e => { if (cur || e.pointerType === 'mouse' && S.playing) mv
 xyc.onkeydown = e => { const q = { ArrowLeft: [-.05, 0], ArrowRight: [.05, 0], ArrowUp: [0, .05], ArrowDown: [0, -.05] }[e.key]; if (!q) return; e.preventDefault(); cur = cur || { x: .6, y: .3 }; cur = { x: Math.max(0, Math.min(1, cur.x + q[0])), y: Math.max(0, Math.min(1, cur.y + q[1])) }; drive(cur); };
 /* dicas do Playground: ponto, linha e texto. Cada uma some quando o visitante faz o que ela ensina; o botão chama todas de volta */
 { const rk = $('.rack'), bt = $('.synth .dicas-bt'), mouse = matchMedia('(hover:hover)').matches; $('#xyhint').textContent = mouse ? 'Dê o Play e passe o mouse aqui para mudar o som' : 'Arraste o dedo aqui para mudar o som';
-  const TX = { play: ['Comece pelo Play', 'A música toca na hora. As setas trocam de música.'], tela: ['Mude o som na tela', (mouse ? 'Passe o mouse' : 'Arraste o dedo') + ' por ela. Para os lados, o som abre e fecha. Para cima, ganha eco.'], banda: ['Escolha os instrumentos', 'Clique em um deles para trocar a melodia e o timbre. A chave embaixo liga e desliga.'], batida: ['Monte a sua batida', 'Clique em Drums e acenda os quadradinhos. Cada um é um tempo do ritmo.'] };
+  const TX = { play: ['Comece pelo Play', 'A música toca na hora. As setas trocam de música.'], tela: ['Mude o som na tela', (mouse ? 'Passe o mouse' : 'Arraste o dedo') + ' por ela. Para os lados, o som abre e fecha. Para cima, ganha eco.'], banda: ['Escolha os instrumentos', (mouse ? 'Clique' : 'Toque') + ' em um deles para trocar a melodia e o timbre. A chave embaixo liga e desliga.'], batida: ['Monte a sua batida', (mouse ? 'Clique' : 'Toque') + ' em Drums e acenda os quadradinhos. Cada um é um tempo do ritmo.'] };
   let cx = null; const lembra = () => { try { localStorage.sonnoraPlay = 1; } catch { } }, fecha = () => { if (!cx) return; const v = cx; cx = null; press(bt, false); lembra(); v.classList.add('sai'); setTimeout(() => v.remove(), 400); };
   const abre = () => { cx = el('div', { className: 'ensina', innerHTML: Object.entries(TX).map(([k, [a, b]]) => `<div class="en-${k}"><i></i><u></u><p><b>${a}</b>${b}</p></div>`).join('') }); rk.append(cx); press(bt, true); };
   feito = k => { const d = cx?.querySelector('.en-' + k + ':not(.ok)'); if (!d) return; d.classList.add('ok'); if (!cx.querySelector('div:not(.ok)')) setTimeout(fecha, 500); };
@@ -176,10 +176,10 @@ function sprite() {
   sg.globalCompositeOperation = 'source-atop'; const gr = sg.createLinearGradient(0, 0, 0, LH); gr.addColorStop(.25, 'rgba(255,60,60,0)'); gr.addColorStop(.75, 'rgba(255,34,50,.8)'); gr.addColorStop(1, 'rgba(120,4,24,.97)'); sg.fillStyle = gr; sg.fillRect(-4, -4, 1524, 242);
 }
 const lc = $('#logo'), lg = lc.getContext('2d'), bc = $('#band'), bg = bc.getContext('2d'), hero = $('.hero');
-let W, H, dpr, lw, top0; const mob = () => innerWidth <= 760 && innerWidth / innerHeight < 1.3;
+let W, H, dpr, lw, top0; const mob = () => innerWidth <= 760 && innerWidth / innerHeight < 1.3, emPe = () => document.documentElement.matches('.tab:not(.tab-deitado)'); /* tablet em pé: logo no centro e abaixo do menu de duas linhas */
 /* no celular, a mesma composição do computador, reduzida para caber na largura da tela */
 const cena = $('.scene.front'), redu = () => { const u = cena.offsetWidth / 2000; return .63 * Math.min(1, hero.clientWidth / u / 915); };
-const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = hero.clientWidth; H = hero.clientHeight; if (lc.width !== Math.round(W * dpr) || lc.height !== Math.round(H * dpr)) { lc.width = Math.round(W * dpr); lc.height = Math.round(H * dpr); } lw = mob() ? W * .92 : Math.min(W * .92, H * 1.75); top0 = mob() ? cena.offsetTop + cena.offsetWidth / 2000 * (348 - 475 * redu()) : Math.max(58, H * .105); const r = xyc.getBoundingClientRect(); xyc.width = r.width * dpr; xyc.height = r.height * dpr; };
+const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = hero.clientWidth; H = hero.clientHeight; if (lc.width !== Math.round(W * dpr) || lc.height !== Math.round(H * dpr)) { lc.width = Math.round(W * dpr); lc.height = Math.round(H * dpr); } lw = mob() ? W * .92 : Math.min(W * .92, H * 1.75); top0 = mob() ? cena.offsetTop + cena.offsetWidth / 2000 * (348 - 475 * redu()) : Math.max(emPe() ? 124 : 58, H * .105); const r = xyc.getBoundingClientRect(); xyc.width = r.width * dpr; xyc.height = r.height * dpr; };
 { const ro = new ResizeObserver(size); ro.observe(document.body); ro.observe(xyc); } size();
 /* integrantes: [arquivo, x do centro e base na foto do fundo, escala, faixa do espectro, profundidade] */
 const BX = 460, BY = -330, BWd = 1540;
@@ -291,7 +291,7 @@ function scope(dt) {
   if (cur) { g.strokeStyle = '#fff1e8'; g.lineWidth = dpr; g.beginPath(); g.moveTo(cur.x * w, 0); g.lineTo(cur.x * w, h); g.moveTo(0, (1 - cur.y) * h); g.lineTo(w, (1 - cur.y) * h); g.stroke(); }
 }
 /* topo parado: letras, luzes e névoa são desenhadas uma vez e de novo só quando a janela muda de tamanho */
-function drawTopo() { size(); sprite(); lg.setTransform(dpr, 0, 0, dpr, 0, 0); lg.clearRect(0, 0, W, H); lg.drawImage(spr, (W - lw) / 2 + (mob() ? 0 : W * .033), top0, lw, lw * 242 / 1524); hero.style.setProperty('--kick', .3); drawFx(4, 0, false); }
+function drawTopo() { size(); sprite(); lg.setTransform(dpr, 0, 0, dpr, 0, 0); lg.clearRect(0, 0, W, H); lg.drawImage(spr, (W - lw) / 2 + (mob() || emPe() ? 0 : W * .033), top0, lw, lw * 242 / 1524); hero.style.setProperty('--kick', .3); drawFx(4, 0, false); }
 new ResizeObserver(drawTopo).observe(hero);
 requestAnimationFrame(frame);
 
